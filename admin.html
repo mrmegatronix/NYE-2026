@@ -486,12 +486,18 @@
       }
 
       async function verifyPin(code) {
+        if (window.location.hostname.endsWith('github.io') || window.location.protocol === 'file:') {
+          return code === '123456';
+        }
         try {
           const res = await fetch('/api/auth', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ pin: code })
           });
+          if (res.status === 404 || res.status === 405 || res.status === 501) {
+            return code === '123456';
+          }
           return res.ok;
         } catch (e) {
           return code === '123456';
