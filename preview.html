@@ -197,9 +197,11 @@
         <div class="brand-title">NYE-2026 • SALOON WINDOW FEEDS (2-FEED LIVE PREVIEW)</div>
       </div>
       <div class="controls">
-        <button class="btn btn-gold" id="btnReload">↻ Reload Both Feeds</button>
-        <a class="btn btn-cyan" href="admin.html" target="_blank">Admin Control</a>
-        <a class="btn" href="remote.html" target="_blank">Mobile Remote</a>
+        <button class="btn" data-demo="">Live</button>
+        <button class="btn btn-gold" data-demo="1155">🔥 Preview 11:55 PM</button>
+        <button class="btn" data-demo="10s">⚡ Preview 10s</button>
+        <button class="btn" data-demo="midnight">🎆 Preview Midnight</button>
+        <a class="btn btn-cyan" href="admin.html" target="_blank">Admin</a>
         <div class="clock" id="prevClock">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
       </div>
     </header>
@@ -246,8 +248,13 @@
       scaleFrames();
       window.addEventListener('resize', scaleFrames);
 
-      document.getElementById('btnReload').addEventListener('click', () => {
-        document.querySelectorAll('.feed-iframe').forEach((f) => { f.src = f.src; });
+      document.querySelectorAll('[data-demo]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const d = btn.dataset.demo;
+          const q = d ? `&demo=${d}` : '';
+          document.querySelector('#box1 iframe').src = `window.html?feed=1${q}`;
+          document.querySelector('#box2 iframe').src = `window.html?feed=2${q}`;
+        });
       });
 
       setInterval(() => {

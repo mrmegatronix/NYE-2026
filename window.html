@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
-  <title>NYE-2026 | Saloon Window View</title>
+  <title>NYE-2026 | Saloon Cabin Window</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=JetBrains+Mono:wght@700;800&family=Montserrat:wght@700;800;900&family=Oswald:wght@700&family=Rye&display=swap" rel="stylesheet">
@@ -45,33 +45,29 @@
       transform: translate(-50%, -50%) scale(1);
     }
 
-    /* Photorealistic 8K Cabin Window Backdrop (zoomed 1.16x for minimal timber surround) */
+    /* SINGLE CONTINUOUS PANORAMIC DESERT LANDSCAPE SPANNING BOTH WINDOWS (TV 1 = 0%, TV 2 = 100%) */
     .scenery-layer {
       position: absolute;
       inset: 0;
-      background-size: 100% 100%;
-      background-position: center center;
-      transform: scale(1.16);
-      transform-origin: center center;
-      transition: filter 2.5s ease;
+      background-image: url('images/panorama-desert.jpg');
+      background-size: 200% 100%;
+      background-repeat: no-repeat;
+      transition: filter 2s ease;
       z-index: 1;
     }
 
-    /* Dynamic Real-Time Sky Atmospheric Wash — clipped STRICTLY inside window glass */
+    /* Real-Time Sky Wash (strictly behind window frame) */
     #skyTint {
       position: absolute;
-      left: 124px;
-      right: 124px;
-      top: 42px;
-      bottom: 64px;
+      inset: 0;
       z-index: 2;
       pointer-events: none;
       mix-blend-mode: screen;
-      opacity: 0.32;
+      opacity: 0.30;
       transition: background 2s ease, opacity 2s ease;
     }
 
-    /* 3840x1080 Continuous World Canvas — strictly clipped INSIDE the window glass frame */
+    /* 3840x1080 Continuous Outdoor World Canvas (OUTSIDE the glass & BEHIND the wooden window frame!) */
     #outdoorCanvas {
       position: absolute;
       inset: 0;
@@ -81,179 +77,16 @@
       pointer-events: none;
     }
 
-    /* Subtle Window Glass Reflection Sheen — strictly inside window glass */
-    .glass-sheen {
-      position: absolute;
-      left: 124px;
-      right: 124px;
-      top: 42px;
-      bottom: 64px;
-      background:
-        linear-gradient(128deg, rgba(255, 240, 210, 0.035) 0%, transparent 28%, rgba(255, 220, 170, 0.02) 50%, transparent 64%);
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    /* Progressive Countdown Clock Board (Appears on BOTH TVs from 9:00 PM, grows massive by 11:55 PM!) */
-    .tv1-clock-board {
-      position: absolute;
-      top: 88px;
-      left: 50%;
-      transform: translateX(-50%) scale(0.85);
-      transform-origin: center top;
-      z-index: 12;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      white-space: nowrap;
-      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), top 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .tv1-clock-board.is-visible { display: flex; }
-
-    .tv1-clock-frame {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 22px;
-      border-radius: 20px;
-      background: rgba(15, 10, 14, 0.52);
-      border: 2px solid rgba(255, 232, 158, 0.58);
-      backdrop-filter: blur(10px);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), 0 0 32px rgba(245, 197, 66, 0.22);
-    }
-
-    .tv1-clock-board.is-massive .tv1-clock-frame {
-      border: 3px solid var(--gold-bright);
-      background: rgba(24, 6, 8, 0.76);
-      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.9), 0 0 65px rgba(245, 197, 66, 0.58), 0 0 110px rgba(220, 38, 38, 0.42);
-      animation: massivePulse 1s ease-in-out infinite alternate;
-    }
-
-    @keyframes massivePulse {
-      0% { box-shadow: 0 24px 72px rgba(0, 0, 0, 0.9), 0 0 48px rgba(245, 197, 66, 0.45); }
-      100% { box-shadow: 0 24px 72px rgba(0, 0, 0, 0.9), 0 0 90px rgba(255, 220, 110, 0.85), 0 0 130px rgba(220, 38, 38, 0.55); }
-    }
-
-    .tv1-unit {
-      min-width: 148px;
-      padding: 12px 18px 10px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1.5px solid rgba(255, 232, 158, 0.42);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .tv1-num {
-      font-family: 'Oswald', sans-serif;
-      font-size: 86px;
-      font-weight: 700;
-      line-height: 0.95;
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
-      white-space: nowrap;
-    }
-
-    .tv1-lbl {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      color: var(--gold-bright);
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .tv1-sep {
-      font-family: 'Oswald', sans-serif;
-      font-size: 76px;
-      font-weight: 700;
-      color: var(--gold-bright);
-      line-height: 1;
-      margin-bottom: 18px;
-      text-shadow: 0 0 18px rgba(245, 197, 66, 0.75);
-    }
-
-    .tv1-subpill {
-      padding: 7px 28px;
-      border-radius: 999px;
-      background: rgba(18, 10, 8, 0.76);
-      border: 1.5px solid rgba(245, 197, 66, 0.65);
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: 4px;
-      color: var(--gold-bright);
-      text-transform: uppercase;
-      white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-    }
-
-    /* Slim Carved Wooden Saloon Plaque tucked neatly onto the bottom timber sill */
-    .sill-plaque {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 12;
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      padding: 6px 26px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, rgba(28, 14, 7, 0.92) 0%, rgba(14, 7, 3, 0.96) 100%);
-      border: 1.5px solid rgba(245, 197, 66, 0.55);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
-      white-space: nowrap;
-    }
-
-    .plaque-logo { height: 30px; width: auto; filter: drop-shadow(0 2px 8px rgba(245, 197, 66, 0.45)); }
-    .plaque-title { font-family: 'Rye', serif; font-size: 18px; letter-spacing: 2.5px; color: var(--gold-bright); white-space: nowrap; }
-    .plaque-divider { width: 2px; height: 24px; background: rgba(245, 197, 66, 0.4); }
-    .plaque-cd-wrap { display: flex; align-items: baseline; gap: 10px; }
-    .plaque-cd-label { font-size: 12px; font-weight: 800; letter-spacing: 2.5px; color: rgba(255, 232, 158, 0.8); text-transform: uppercase; white-space: nowrap; }
-    .plaque-cd { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff; font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-    .blink-colon { display: inline-block; animation: colonBlink 1s steps(1, end) infinite; }
-    @keyframes colonBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.14; } }
-
-    .sky-shoutout {
-      position: absolute;
-      top: 58px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 12;
-      padding: 12px 38px;
-      border-radius: 999px;
-      background: rgba(24, 10, 6, 0.82);
-      border: 2px solid var(--gold);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
-      font-family: 'Rye', serif;
-      font-size: 28px;
-      letter-spacing: 3px;
-      color: var(--gold-bright);
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.5s ease;
-    }
-    .sky-shoutout.is-visible { opacity: 1; }
-
-    /* Sky-Illuminated 10-Second Countdown & Midnight 2027 Overlay */
+    /* Sky-Illuminated 10s Countdown & Midnight 2027 (OUTSIDE the glass!) */
     .sky-countdown-overlay {
       position: absolute;
-      left: 124px;
-      right: 124px;
-      top: 42px;
-      bottom: 64px;
-      z-index: 4;
+      inset: 28px 36px 56px 36px;
+      z-index: 6;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding-bottom: 120px;
+      padding-bottom: 110px;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.35s ease;
@@ -263,18 +96,18 @@
 
     .sky-ten-num {
       font-family: 'Oswald', sans-serif;
-      font-size: 360px;
+      font-size: 380px;
       font-weight: 700;
       line-height: 0.9;
       color: #fff6d6;
-      text-shadow: 0 0 40px rgba(245, 197, 66, 0.95), 0 0 110px rgba(255, 110, 30, 0.85), 0 12px 32px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 0 44px rgba(245, 197, 66, 0.95), 0 0 110px rgba(255, 110, 30, 0.85), 0 12px 32px rgba(0, 0, 0, 0.85);
       white-space: nowrap;
       animation: popSky 0.95s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .sky-midnight-title {
       font-family: 'Rye', serif;
-      font-size: 92px;
+      font-size: 96px;
       letter-spacing: 8px;
       color: var(--gold-bright);
       text-shadow: 0 6px 0 #5c190c, 0 0 48px rgba(255, 220, 120, 0.95);
@@ -283,7 +116,7 @@
 
     .sky-midnight-year {
       font-family: 'Oswald', sans-serif;
-      font-size: 230px;
+      font-size: 240px;
       font-weight: 700;
       line-height: 0.95;
       letter-spacing: 16px;
@@ -298,15 +131,253 @@
       0% { transform: scale(1.38); opacity: 0.35; }
       100% { transform: scale(1); opacity: 1; }
     }
+
+    /* Subtle Window Glass Reflection (IN FRONT OF outdoor canvas & signpost, BEHIND wood frame!) */
+    .glass-sheen {
+      position: absolute;
+      inset: 28px 36px 52px 36px;
+      background:
+        linear-gradient(124deg, rgba(255, 245, 225, 0.06) 0%, transparent 24%, rgba(255, 230, 190, 0.03) 48%, transparent 62%),
+        radial-gradient(ellipse 96% 92% at 50% 50%, transparent 68%, rgba(8, 3, 2, 0.42) 100%);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* IDENTICAL MATCHING RUSTIC TIMBER CABIN WINDOW SURROUND (SAME HOUSE ON BOTH TV 1 & TV 2 — Z-INDEX 15!) */
+    .cabin-window-frame {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .timber-top, .timber-bottom, .timber-left, .timber-right {
+      position: absolute;
+      background-color: #26140a;
+    }
+
+    .timber-top {
+      top: 0; left: 0; right: 0; height: 30px;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 2px, transparent 2px, transparent 18px),
+        linear-gradient(180deg, #160a04 0%, #341c0e 45%, #231107 85%, #0e0602 100%);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85), inset 0 -2px 0 rgba(255, 190, 110, 0.16);
+    }
+
+    .timber-bottom {
+      bottom: 0; left: 0; right: 0; height: 64px;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 2px, transparent 2px, transparent 22px),
+        linear-gradient(180deg, #3c2110 0%, #2a160a 28%, #1c0d05 78%, #0d0502 100%);
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.82), inset 0 2px 0 rgba(255, 200, 125, 0.22);
+    }
+
+    .timber-left {
+      top: 26px; bottom: 60px; left: 0; width: 38px;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 2px, transparent 2px, transparent 20px),
+        linear-gradient(90deg, #140903 0%, #331b0d 50%, #221006 85%, #0e0602 100%);
+      box-shadow: 10px 0 24px rgba(0, 0, 0, 0.8), inset -2px 0 0 rgba(255, 190, 110, 0.15);
+    }
+
+    .timber-right {
+      top: 26px; bottom: 60px; right: 0; width: 38px;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 2px, transparent 2px, transparent 20px),
+        linear-gradient(270deg, #140903 0%, #331b0d 50%, #221006 85%, #0e0602 100%);
+      box-shadow: -10px 0 24px rgba(0, 0, 0, 0.8), inset 2px 0 0 rgba(255, 190, 110, 0.15);
+    }
+
+    /* Thin matching inner wooden window mullions (same house on both TV 1 & TV 2, ALWAYS in front of outdoor scenery & signpost!) */
+    .mullion-v {
+      position: absolute;
+      top: 28px;
+      bottom: 62px;
+      width: 14px;
+      background: linear-gradient(90deg, #0c0502 0%, #331b0d 45%, #1d0e06 82%, #090402 100%);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.85), inset 1px 0 0 rgba(255, 190, 110, 0.14);
+    }
+    .mullion-v.left { left: 10%; }
+    .mullion-v.right { right: 10%; }
+
+    .mullion-h {
+      position: absolute;
+      left: 36px;
+      right: 36px;
+      top: 13%;
+      height: 12px;
+      background: linear-gradient(180deg, #0c0502 0%, #331b0d 45%, #1d0e06 82%, #090402 100%);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 190, 110, 0.16);
+    }
+
+    /* BIG PROGRESSIVE COUNTDOWN CLOCK BOARD (BOTH TVs: appears from 9 PM, grows massive by 11:55 PM, or via demo!) */
+    .tv1-clock-board {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) scale(1.05);
+      transform-origin: center top;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), top 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .tv1-clock-board.is-visible { display: flex; }
+
+    .tv1-clock-frame {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 26px;
+      border-radius: 20px;
+      background: rgba(14, 8, 10, 0.62);
+      border: 2.5px solid rgba(255, 232, 158, 0.68);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.78), 0 0 36px rgba(245, 197, 66, 0.28);
+    }
+
+    .tv1-clock-board.is-massive .tv1-clock-frame {
+      border: 3.5px solid var(--gold-bright);
+      background: rgba(24, 6, 8, 0.82);
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.92), 0 0 70px rgba(245, 197, 66, 0.65), 0 0 120px rgba(220, 38, 38, 0.48);
+      animation: massivePulse 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes massivePulse {
+      0% { box-shadow: 0 24px 72px rgba(0, 0, 0, 0.92), 0 0 50px rgba(245, 197, 66, 0.48); }
+      100% { box-shadow: 0 24px 72px rgba(0, 0, 0, 0.92), 0 0 95px rgba(255, 220, 110, 0.9), 0 0 140px rgba(220, 38, 38, 0.6); }
+    }
+
+    .tv1-unit {
+      min-width: 158px;
+      padding: 12px 18px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 232, 158, 0.48);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tv1-num {
+      font-family: 'Oswald', sans-serif;
+      font-size: 96px;
+      font-weight: 700;
+      line-height: 0.95;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+    }
+
+    .tv1-lbl {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .tv1-sep {
+      font-family: 'Oswald', sans-serif;
+      font-size: 84px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      line-height: 1;
+      margin-bottom: 18px;
+      text-shadow: 0 0 18px rgba(245, 197, 66, 0.8);
+    }
+
+    .tv1-subpill {
+      padding: 8px 32px;
+      border-radius: 999px;
+      background: rgba(18, 10, 8, 0.82);
+      border: 2px solid rgba(245, 197, 66, 0.72);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+    }
+
+    /* BIG, BOLD COUNTDOWN BAR INTEGRATED RIGHT INTO THE BOTTOM TIMBER WINDOW SILL (BOTH WINDOWS) */
+    .sill-plaque {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 6px 34px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(24, 11, 5, 0.94) 0%, rgba(10, 4, 2, 0.98) 100%);
+      border: 2px solid rgba(245, 197, 66, 0.72);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.9), 0 0 24px rgba(245, 197, 66, 0.22);
+      white-space: nowrap;
+    }
+
+    .plaque-logo { height: 40px; width: auto; filter: drop-shadow(0 2px 8px rgba(245, 197, 66, 0.5)); }
+    .plaque-title { font-family: 'Rye', serif; font-size: 22px; letter-spacing: 2.5px; color: var(--gold-bright); white-space: nowrap; }
+    .plaque-divider { width: 2px; height: 34px; background: rgba(245, 197, 66, 0.45); }
+    .plaque-cd-wrap { display: flex; align-items: baseline; gap: 14px; }
+    .plaque-cd-label { font-size: 16px; font-weight: 900; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; white-space: nowrap; }
+    .plaque-cd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 18px rgba(245, 197, 66, 0.65);
+      white-space: nowrap;
+    }
+
+    .blink-colon { display: inline-block; animation: colonBlink 1s steps(1, end) infinite; }
+    @keyframes colonBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.14; } }
+
+    .sky-shoutout {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      padding: 12px 38px;
+      border-radius: 999px;
+      background: rgba(24, 10, 6, 0.86);
+      border: 2px solid var(--gold);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+      font-family: 'Rye', serif;
+      font-size: 28px;
+      letter-spacing: 3px;
+      color: var(--gold-bright);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    .sky-shoutout.is-visible { opacity: 1; }
   </style>
 </head>
 <body>
   <div id="stage-wrapper">
     <div id="stage">
+      <!-- 1. Continuous 2-Window Panorama Backdrop -->
       <div class="scenery-layer" id="sceneryLayer"></div>
       <div id="skyTint"></div>
+
+      <!-- 2. Outdoor Animated World (Stars, Clouds, Flickering Lights/Flames, Signpost OUTSIDE window, Fireworks) -->
       <canvas id="outdoorCanvas" width="1920" height="1080"></canvas>
 
+      <!-- 3. Sky-Illuminated 10s / Midnight 2027 (OUTSIDE window glass) -->
       <div class="sky-countdown-overlay" id="skyTenOverlay">
         <div class="sky-ten-num" id="skyTenNum">10</div>
       </div>
@@ -315,26 +386,30 @@
         <div class="sky-midnight-year">2027</div>
       </div>
 
+      <!-- 4. Window Glass Sheen (IN FRONT OF Signpost & Outdoor World!) -->
       <div class="glass-sheen"></div>
+
+      <!-- 5. IDENTICAL MATCHING RUSTIC TIMBER CABIN WINDOW FRAME (SAME HOUSE ON BOTH TV 1 & TV 2 — ALWAYS IN FRONT!) -->
+      <div class="cabin-window-frame">
+        <div class="mullion-v left"></div>
+        <div class="mullion-v right"></div>
+        <div class="mullion-h"></div>
+        <div class="timber-top"></div>
+        <div class="timber-left"></div>
+        <div class="timber-right"></div>
+        <div class="timber-bottom"></div>
+      </div>
+
+      <!-- 6. Foreground UI Overlays -->
       <div class="sky-shoutout" id="skyShoutout"></div>
 
-      <!-- Progressive Countdown Clock Board (appears on BOTH TVs from 9:00 PM, massive at 11:55 PM) -->
       <div class="tv1-clock-board" id="tv1ClockBoard">
         <div class="tv1-clock-frame">
-          <div class="tv1-unit">
-            <div class="tv1-num" id="tv1H">00</div>
-            <div class="tv1-lbl">HOURS</div>
-          </div>
+          <div class="tv1-unit"><div class="tv1-num" id="tv1H">00</div><div class="tv1-lbl">HOURS</div></div>
           <div class="tv1-sep"><span class="blink-colon">:</span></div>
-          <div class="tv1-unit">
-            <div class="tv1-num" id="tv1M">00</div>
-            <div class="tv1-lbl">MINUTES</div>
-          </div>
+          <div class="tv1-unit"><div class="tv1-num" id="tv1M">00</div><div class="tv1-lbl">MINUTES</div></div>
           <div class="tv1-sep"><span class="blink-colon">:</span></div>
-          <div class="tv1-unit">
-            <div class="tv1-num" id="tv1S">00</div>
-            <div class="tv1-lbl">SECONDS</div>
-          </div>
+          <div class="tv1-unit"><div class="tv1-num" id="tv1S">00</div><div class="tv1-lbl">SECONDS</div></div>
         </div>
         <div class="tv1-subpill" id="tv1Subpill">COUNTDOWN UNTIL 2027!</div>
       </div>
@@ -348,7 +423,7 @@
           <span class="plaque-cd" id="plaqueCountdown">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</span>
         </div>
         <div class="plaque-divider"></div>
-        <div class="plaque-cd" id="plaqueClock" style="font-size:22px;color:var(--gold-bright);">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
+        <div class="plaque-cd" id="plaqueClock" style="font-size:32px;color:var(--gold-bright);">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
       </div>
     </div>
   </div>
@@ -357,16 +432,13 @@
     (function () {
       const params = new URLSearchParams(window.location.search);
       const feed = params.get('feed') === '2' ? 2 : 1;
+      const demo = params.get('demo') || ''; // '9pm' | '1155' | '10s' | 'midnight'
       const REAL_NYE_TARGET_MS = Date.parse('2027-01-01T00:00:00+13:00');
 
-      // Continuous 3840x1080 Virtual World spanning TV 1 (0..1920) -> TV 2 (1920..3840)
       const WORLD_W = 3840;
       const VIEW_W = 1920;
       const VIEW_H = 1080;
       const CAM_X = feed === 2 ? 1920 : 0;
-
-      // Exact inner window glass bounds (for 1.16x zoomed 8K log cabin window photos — ZERO bleed over wood surrounds!)
-      const GLASS = { x: 132, y: 46, w: VIEW_W - 264, h: VIEW_H - 114 };
 
       const stage = document.getElementById('stage');
       const sceneryLayer = document.getElementById('sceneryLayer');
@@ -386,7 +458,8 @@
       const tv1S = document.getElementById('tv1S');
       const tv1Subpill = document.getElementById('tv1Subpill');
 
-      sceneryLayer.style.backgroundImage = `url('images/window-feed-${feed}.jpg')`;
+      // Exact Left Half (0%) for TV 1, Exact Right Half (100%) for TV 2 of ONE continuous panorama!
+      sceneryLayer.style.backgroundPosition = feed === 2 ? '100% center' : '0% center';
       plaqueTitle.textContent = feed === 2
         ? 'WESTERN KARAOKE FROM 8PM • COASTERS TAVERN'
         : 'COASTERS SALOON • WESTERN N.Y.E. 2026';
@@ -406,6 +479,12 @@
       let skyMode = 'realtime';
       let lastTenSec = null;
       let midnightFired = false;
+
+      // Support instant preview modes via ?demo=9pm | ?demo=1155 | ?demo=10s | ?demo=midnight
+      if (demo === '9pm') testTargetEpochMs = Date.now() + 9000 * 1000;
+      else if (demo === '1155') testTargetEpochMs = Date.now() + 295 * 1000;
+      else if (demo === '10s') testTargetEpochMs = Date.now() + 12 * 1000;
+      else if (demo === 'midnight') forceMidnight = true;
 
       function mulberry32(seed) {
         return function () {
@@ -445,10 +524,12 @@
               serverOffsetMs = msg.serverTime - (Date.now() - rtt / 2);
             } else if (msg.type === 'sync' && msg.state) {
               if (msg.serverTime) serverOffsetMs = msg.serverTime - Date.now();
-              testTargetEpochMs = msg.state.testTargetEpochMs || null;
-              forceMidnight = msg.state.globalOverride === 'midnight';
+              if (!demo) {
+                testTargetEpochMs = msg.state.testTargetEpochMs || null;
+                forceMidnight = msg.state.globalOverride === 'midnight';
+                if (!testTargetEpochMs && !forceMidnight) midnightFired = false;
+              }
               skyMode = msg.state.skyMode || 'realtime';
-              if (!testTargetEpochMs && !forceMidnight) midnightFired = false;
 
               if (msg.state.globalOverride === 'wanted' && msg.state.wanted?.message) {
                 skyShoutout.textContent = `🤠 ${msg.state.wanted.message}`;
@@ -471,61 +552,45 @@
       }
       connectWS();
 
-      // ================= PHOTOREALISTIC ATMOSPHERE OBJECTS (3840x1080) =================
-      const worldStars = Array.from({ length: 190 }, () => ({
+      // ================= CONTINUOUS 3840x1080 OUTDOOR WORLD =================
+      const worldStars = Array.from({ length: 210 }, () => ({
         x: rand() * WORLD_W,
-        y: 64 + rand() * 360,
-        r: 0.7 + rand() * 1.6,
+        y: 50 + rand() * 380,
+        r: 0.7 + rand() * 1.7,
         phase: rand() * Math.PI * 2,
-        speed: 1.5 + rand() * 2.5
+        speed: 1.6 + rand() * 2.8
       }));
 
       const worldClouds = Array.from({ length: 10 }, (_, i) => ({
         x0: (i / 10) * WORLD_W + rand() * 240,
-        y: 120 + rand() * 220,
-        w: 360 + rand() * 440,
+        y: 115 + rand() * 220,
+        w: 380 + rand() * 440,
         h: 58 + rand() * 72,
         speed: 14 + rand() * 18,
         opacity: 0.08 + rand() * 0.09
       }));
 
-      const worldDustWisps = Array.from({ length: 16 }, (_, i) => ({
-        x0: (i / 16) * WORLD_W + rand() * 160,
-        y: 640 + rand() * 280,
-        w: 220 + rand() * 340,
-        speed: 75 + rand() * 65,
-        alpha: 0.03 + rand() * 0.045
-      }));
-
-      const worldEmbers = Array.from({ length: 65 }, () => ({
+      const worldEmbers = Array.from({ length: 75 }, () => ({
         x0: rand() * WORLD_W,
-        y0: 520 + rand() * 460,
-        vx: 22 + rand() * 36,
-        vy: -(16 + rand() * 36),
-        r: 1.2 + rand() * 2.2,
+        y0: 520 + rand() * 480,
+        vx: 24 + rand() * 38,
+        vy: -(18 + rand() * 42),
+        r: 1.3 + rand() * 2.5,
         phase: rand() * Math.PI * 2
       }));
 
-      // Real photographed cactus positions (scaled 1.16x) for midnight firework launches!
+      // Draped porch eaves Edison string lights spanning BOTH windows continuously
+      const porchBulbs = Array.from({ length: 11 }, (_, i) => {
+        const t = i / 10;
+        const x = 90 + t * (VIEW_W - 180);
+        const sag = Math.sin(t * Math.PI) * 34;
+        return { x, y: 46 + sag, phase: i * 1.3 + (feed === 2 ? 3.1 : 0) };
+      });
+
+      // Cactus launch points across 3840px panorama for Midnight 2027 fireworks
       const WORLD_CACTUS_TIPS = [
-        // TV 1 real photographed cacti tips
-        { x: 760, y: 580 }, { x: 1480, y: 580 }, { x: 520, y: 630 }, { x: 1120, y: 620 },
-        // TV 2 real photographed cacti tips
-        { x: 1920 + 520, y: 545 }, { x: 1920 + 1615, y: 590 }, { x: 1920 + 960, y: 620 }, { x: 1920 + 1265, y: 740 }
-      ];
-
-      // Real photographed Edison bulbs on TV 2 (scaled 1.16x around center 960,540)
-      const edisonBulbs = [
-        { x: 266, y: 152 }, { x: 435, y: 184 }, { x: 632, y: 180 },
-        { x: 834, y: 132 }, { x: 1105, y: 134 }, { x: 1302, y: 178 },
-        { x: 1482, y: 185 }, { x: 1652, y: 152 }
-      ];
-
-      // Real photographed brass lanterns & stone campfire on TV 2 (scaled 1.16x around 960,540)
-      const tv2Lights = [
-        { x: 415, y: 790, r: 190, speed: 6.2 },  // Left brass oil lantern
-        { x: 1268, y: 785, r: 260, speed: 11.4 }, // Stone-ring campfire pit
-        { x: 1552, y: 790, r: 190, speed: 5.8 }   // Right brass oil lantern
+        { x: 340, y: 690 }, { x: 740, y: 650 }, { x: 1180, y: 680 }, { x: 1620, y: 640 },
+        { x: 1920 + 360, y: 660 }, { x: 1920 + 820, y: 670 }, { x: 1920 + 1320, y: 660 }, { x: 1920 + 1680, y: 650 }
       ];
 
       const worldFireworks = [];
@@ -535,19 +600,19 @@
       function launchWorldSalvo(baseTimeMs, count = 6) {
         const sRand = mulberry32(Math.floor(baseTimeMs / 100) & 0xffffffff);
         for (let i = 0; i < count; i++) {
-          const startMs = baseTimeMs + i * 260;
+          const startMs = baseTimeMs + i * 250;
           const tip = WORLD_CACTUS_TIPS[Math.floor(sRand() * WORLD_CACTUS_TIPS.length)];
           const launchX = tip.x;
           const launchY = tip.y;
-          const burstX = tip.x + (sRand() - 0.5) * 180;
-          const burstY = 105 + sRand() * 240;
+          const burstX = tip.x + (sRand() - 0.5) * 190;
+          const burstY = 95 + sRand() * 250;
           const color = FW_PALETTE[Math.floor(sRand() * FW_PALETTE.length)];
           const rays = [];
-          const rayCount = 68;
+          const rayCount = 72;
           for (let k = 0; k < rayCount; k++) {
             const a = (Math.PI * 2 * k) / rayCount + (sRand() - 0.5) * 0.14;
-            const spd = 90 + sRand() * 235;
-            rays.push({ vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, size: 2.0 + sRand() * 2.8 });
+            const spd = 95 + sRand() * 240;
+            rays.push({ vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, size: 2.1 + sRand() * 3.0 });
           }
           worldFireworks.push({ startMs, launchX, launchY, burstX, burstY, color, rays });
         }
@@ -578,17 +643,17 @@
         if (phase !== lastSkyPhase) {
           lastSkyPhase = phase;
           if (phase === 'sunset') {
-            sceneryLayer.style.filter = 'brightness(1.10) saturate(1.18) sepia(0.12)';
-            skyTint.style.background = 'linear-gradient(180deg, rgba(255,155,60,0.34) 0%, rgba(255,95,45,0.24) 50%, rgba(0,0,0,0) 100%)';
-            skyTint.style.opacity = '0.42';
+            sceneryLayer.style.filter = 'brightness(1.10) saturate(1.18) sepia(0.10)';
+            skyTint.style.background = 'linear-gradient(180deg, rgba(255,155,60,0.32) 0%, rgba(255,95,45,0.22) 50%, rgba(0,0,0,0) 100%)';
+            skyTint.style.opacity = '0.38';
           } else if (phase === 'twilight') {
             sceneryLayer.style.filter = 'brightness(1.02) saturate(1.12)';
             skyTint.style.background = 'linear-gradient(180deg, rgba(75,45,135,0.28) 0%, rgba(215,95,45,0.22) 52%, rgba(0,0,0,0) 100%)';
-            skyTint.style.opacity = '0.34';
+            skyTint.style.opacity = '0.32';
           } else {
             sceneryLayer.style.filter = 'brightness(0.95) contrast(1.05) saturate(1.08)';
             skyTint.style.background = 'linear-gradient(180deg, rgba(16,32,90,0.26) 0%, rgba(28,20,65,0.14) 55%, rgba(0,0,0,0) 100%)';
-            skyTint.style.opacity = '0.28';
+            skyTint.style.opacity = '0.26';
           }
         }
         return phase;
@@ -616,71 +681,107 @@
         }
       }
 
-      // Realistic distant night train lights gliding along the horizon railroad embankment (TV 1 -> TV 2)
-      function drawDistantHorizonTrain(sx, y, tSec) {
+      // Realistic flickering porch string lights (OUTSIDE under cabin eaves on both windows!)
+      function drawPorchStringLights(tSec) {
         ctx.save();
-        ctx.translate(sx, y);
-        ctx.globalCompositeOperation = 'screen';
-
-        // Soft glowing headlight cone slicing into the desert dusk
-        const beam = ctx.createLinearGradient(0, 0, 165, 4);
-        beam.addColorStop(0, 'rgba(255, 240, 185, 0.55)');
-        beam.addColorStop(1, 'rgba(255, 220, 130, 0)');
-        ctx.fillStyle = beam;
+        // Dark wire draped under eaves
+        ctx.strokeStyle = 'rgba(18, 10, 6, 0.82)';
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(0, -3);
-        ctx.lineTo(165, -18);
-        ctx.lineTo(165, 12);
-        ctx.lineTo(0, 3);
-        ctx.closePath();
-        ctx.fill();
+        porchBulbs.forEach((b, i) => {
+          if (i === 0) ctx.moveTo(b.x, b.y - 10);
+          else ctx.lineTo(b.x, b.y - 10);
+        });
+        ctx.stroke();
 
-        // Warm headlight point bloom
-        const hl = ctx.createRadialGradient(0, 0, 1, 0, 0, 16);
-        hl.addColorStop(0, 'rgba(255, 252, 230, 0.95)');
-        hl.addColorStop(1, 'rgba(255, 210, 110, 0)');
-        ctx.fillStyle = hl;
-        ctx.beginPath();
-        ctx.arc(0, 0, 16, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Row of tiny warm blurred passenger-car window lights trailing behind
-        for (let w = 1; w <= 16; w++) {
-          const wx = -18 - w * 14 - Math.floor(w / 4) * 8;
-          const wg = ctx.createRadialGradient(wx, 0, 0.5, wx, 0, 6);
-          wg.addColorStop(0, 'rgba(255, 210, 115, 0.72)');
-          wg.addColorStop(1, 'rgba(255, 170, 60, 0)');
-          ctx.fillStyle = wg;
+        // Warm flickering Edison bulbs with optical screen-blend bloom
+        for (const b of porchBulbs) {
+          const f = 0.62 + Math.sin(tSec * 7.5 + b.phase) * 0.16 + Math.cos(tSec * 13.2 + b.phase * 2) * 0.14;
+          ctx.globalCompositeOperation = 'screen';
+          const halo = ctx.createRadialGradient(b.x, b.y, 2, b.x, b.y, 72 * (0.85 + f * 0.25));
+          halo.addColorStop(0, `rgba(255, 240, 175, ${0.58 * f})`);
+          halo.addColorStop(0.35, `rgba(255, 175, 65, ${0.26 * f})`);
+          halo.addColorStop(1, 'rgba(255, 120, 20, 0)');
+          ctx.fillStyle = halo;
           ctx.beginPath();
-          ctx.arc(wx, 0, 6, 0, Math.PI * 2);
+          ctx.arc(b.x, b.y, 72 * (0.85 + f * 0.25), 0, Math.PI * 2);
           ctx.fill();
-        }
 
-        // Soft drifting steam wisps rising above the distant locomotive
-        ctx.globalCompositeOperation = 'source-over';
-        for (let i = 0; i < 6; i++) {
-          const p = ((tSec * 1.4 + i * 0.55) % 3.2) / 3.2;
-          const px = -6 - p * 120;
-          const py = -8 - p * 44;
-          const pr = 6 + p * 22;
-          const sg = ctx.createRadialGradient(px, py, 1, px, py, pr);
-          sg.addColorStop(0, `rgba(215, 200, 195, ${(1 - p) * 0.16})`);
-          sg.addColorStop(1, 'rgba(215, 200, 195, 0)');
-          ctx.fillStyle = sg;
+          // Bright tungsten glass bulb core
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.fillStyle = '#24140a';
+          ctx.fillRect(b.x - 4, b.y - 12, 8, 7);
+          ctx.fillStyle = `rgba(255, 248, 210, ${0.82 + f * 0.18})`;
           ctx.beginPath();
-          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.ellipse(b.x, b.y, 5.5, 8.5, 0, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
       }
 
-      // Frontier Directional Crossroads Signpost on TV 1 (strictly inside glass!)
+      // Realistic Flickering Campfire Flames, Optical Light Bounce & Drifting Smoke (TV 2)
+      function drawFlickeringCampfire(x, y, tSec) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Soft drifting campfire smoke rising into twilight sky
+        for (let i = 0; i < 9; i++) {
+          const p = ((tSec * 0.34 + i * 0.11) % 1);
+          const sx = p * 115 + Math.sin(tSec * 1.4 + i * 2) * 16;
+          const sy = -36 - p * 290;
+          const sr = 20 + p * 68;
+          const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, sr);
+          sg.addColorStop(0, `rgba(210, 196, 188, ${(1 - p) * 0.14})`);
+          sg.addColorStop(1, 'rgba(210, 196, 188, 0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Dynamic multi-frequency optical firelight bounce onto surrounding desert & corral
+        ctx.globalCompositeOperation = 'screen';
+        const flick = 0.32 + Math.sin(tSec * 12.5) * 0.10 + Math.cos(tSec * 19.3) * 0.08 + Math.sin(tSec * 5.1) * 0.05;
+        const glowR = 260 + flick * 90;
+        const g = ctx.createRadialGradient(0, -16, 10, 0, -16, glowR);
+        g.addColorStop(0, `rgba(255, 215, 110, ${flick})`);
+        g.addColorStop(0.4, `rgba(255, 120, 30, ${flick * 0.55})`);
+        g.addColorStop(1, 'rgba(255, 65, 0, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, -16, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Soft optically blurred dancing flame tongues
+        ctx.filter = 'blur(4px)';
+        const tongues = [
+          { ox: -18, h: 58, w: 20, speed: 11.0, col: 'rgba(255, 95, 20, 0.72)' },
+          { ox: 16, h: 52, w: 18, speed: 13.4, col: 'rgba(255, 115, 25, 0.70)' },
+          { ox: 0, h: 82, w: 24, speed: 9.6, col: 'rgba(255, 180, 50, 0.82)' },
+          { ox: -2, h: 48, w: 14, speed: 15.2, col: 'rgba(255, 248, 195, 0.90)' }
+        ];
+        for (const f of tongues) {
+          const sway = Math.sin(tSec * f.speed + f.ox) * 11;
+          const stretch = f.h + Math.cos(tSec * (f.speed * 0.85) + f.ox) * 16;
+          ctx.fillStyle = f.col;
+          ctx.beginPath();
+          ctx.moveTo(f.ox - f.w, 0);
+          ctx.quadraticCurveTo(f.ox - f.w * 0.6 + sway * 0.5, -stretch * 0.55, f.ox + sway, -stretch);
+          ctx.quadraticCurveTo(f.ox + f.w * 0.6 + sway * 0.5, -stretch * 0.55, f.ox + f.w, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.filter = 'none';
+        ctx.restore();
+      }
+
+      // Frontier Directional Crossroads Signpost on TV 1 (Rendered on #outdoorCanvas z-index: 3 -> OUTSIDE the window!)
       function drawTrailSignpost(posX, posY, timeSec) {
         ctx.save();
         ctx.translate(posX, posY);
 
-        const postW = 30;
-        const postH = 475;
+        const postW = 28;
+        const postH = 445;
         const postGrad = ctx.createLinearGradient(-postW / 2, 0, postW / 2, 0);
         postGrad.addColorStop(0, '#361a0a');
         postGrad.addColorStop(0.35, '#592c13');
@@ -700,16 +801,16 @@
 
           ctx.beginPath();
           const h2 = height / 2;
-          const ptSize = 24;
+          const ptSize = 22;
           if (type === 'front') {
-            // Forward-facing / camera-pointing wooden plank with perspective trapezoid + bottom center arrow pointing toward viewer
+            // Forward-facing / camera-pointing wooden plank pointing directly toward viewer!
             const w2 = width / 2;
             ctx.moveTo(-w2 + 10, -h2);
             ctx.lineTo(w2 - 10, -h2);
             ctx.lineTo(w2, h2 - 8);
-            ctx.lineTo(28, h2 - 8);
+            ctx.lineTo(26, h2 - 8);
             ctx.lineTo(0, h2 + 18);
-            ctx.lineTo(-28, h2 - 8);
+            ctx.lineTo(-26, h2 - 8);
             ctx.lineTo(-w2, h2 - 8);
             ctx.closePath();
           } else if (type === 'both') {
@@ -733,16 +834,16 @@
           ctx.fill();
 
           ctx.shadowColor = 'transparent';
-          ctx.strokeStyle = 'rgba(255, 195, 115, 0.55)';
+          ctx.strokeStyle = 'rgba(255, 195, 115, 0.52)';
           ctx.lineWidth = 1.6;
           ctx.stroke();
           ctx.strokeStyle = '#120502';
-          ctx.lineWidth = 2.8;
+          ctx.lineWidth = 2.6;
           ctx.stroke();
 
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.font = "900 25px 'Chakra Petch', sans-serif";
+          ctx.font = "900 24px 'Chakra Petch', sans-serif";
           ctx.lineWidth = 6;
           ctx.strokeStyle = '#000000';
           ctx.strokeText(text, textOffsetX, 0);
@@ -751,12 +852,12 @@
           ctx.restore();
         }
 
-        drawPlank(-422, 0, 360, 64, 'front', '▼ KARAOKE STAGE ▼', 0);
-        drawPlank(-344, 0, 390, 56, 'both', '◄ GRAZING STATIONS ►', 0);
-        drawPlank(-276, -0.14, 355, 54, 'sw', "★ SHERIFF'S OFFICE ◄", -160);
-        drawPlank(-208, -0.20, 340, 52, 'sw', 'WATERING HOLE ↙', -152);
-        drawPlank(-140, 0.20, 310, 52, 'se', 'GOLD MINE ↘', 128);
-        drawPlank(-72, 0.22, 285, 50, 'se', 'OUTHOUSE ↘', 115);
+        drawPlank(-398, 0, 345, 58, 'front', '▼ KARAOKE STAGE ▼', 0);
+        drawPlank(-330, 0, 375, 52, 'both', '◄ GRAZING STATIONS ►', 0);
+        drawPlank(-266, -0.14, 340, 50, 'sw', "★ SHERIFF'S OFFICE ◄", -155);
+        drawPlank(-202, -0.20, 325, 48, 'sw', 'WATERING HOLE ↙', -145);
+        drawPlank(-136, 0.20, 295, 48, 'se', 'GOLD MINE ↘', 122);
+        drawPlank(-72, 0.22, 270, 46, 'se', 'OUTHOUSE ↘', 110);
 
         ctx.restore();
       }
@@ -800,8 +901,8 @@
               tv1Subpill.textContent = '★ FINAL COUNTDOWN TO 2027! ★';
             } else {
               const prog = 1 - (totalSec - 300) / (10800 - 300);
-              const dynScale = 0.85 + Math.max(0, Math.min(1, prog)) * 0.60;
-              const dynTop = 82 + Math.max(0, Math.min(1, prog)) * 68;
+              const dynScale = 0.95 + Math.max(0, Math.min(1, prog)) * 0.55;
+              const dynTop = 76 + Math.max(0, Math.min(1, prog)) * 68;
               tv1ClockBoard.classList.remove('is-massive');
               tv1ClockBoard.style.top = `${Math.round(dynTop)}px`;
               tv1ClockBoard.style.transform = `translateX(-50%) scale(${dynScale.toFixed(3)})`;
@@ -842,32 +943,26 @@
 
         ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
-        // STRICT CLIP INSIDE REAL WOODEN WINDOW GLASS — ZERO ANIMATIONS EVER BLEED OVER WINDOW SURROUNDS!
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(GLASS.x, GLASS.y, GLASS.w, GLASS.h);
-        ctx.clip();
-
-        // 1. Subtle Twinkling Starfield
-        const starVis = phase === 'sunset' ? 0.22 : phase === 'twilight' ? 0.65 : 0.95;
+        // 1. Twinkling Stars
+        const starVis = phase === 'sunset' ? 0.25 : phase === 'twilight' ? 0.68 : 0.96;
         for (const st of worldStars) {
           const sx = st.x - CAM_X;
-          if (sx < GLASS.x || sx > GLASS.x + GLASS.w) continue;
-          const a = (0.15 + (Math.sin(tSec * st.speed + st.phase) * 0.5 + 0.5) * 0.72) * starVis;
+          if (sx < 0 || sx > VIEW_W) continue;
+          const a = (0.16 + (Math.sin(tSec * st.speed + st.phase) * 0.5 + 0.5) * 0.74) * starVis;
           ctx.fillStyle = `rgba(255, 248, 225, ${a})`;
           ctx.beginPath();
           ctx.arc(sx, st.y, st.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // 2. Shooting Star streaking seamlessly from TV 1 -> TV 2 every 8s
+        // 2. Shooting Star streaking seamlessly TV 1 -> TV 2 every 8s
         const cometPeriod = 8.0;
         const cometCycle = Math.floor(tSec / cometPeriod);
         const cometLocalT = tSec % cometPeriod;
         if (cometLocalT < 2.1) {
           const cRand = mulberry32(cometCycle * 9973);
           const startX = 450 + cRand() * 1400;
-          const startY = 88 + cRand() * 140;
+          const startY = 82 + cRand() * 140;
           const wx = startX + cometLocalT * 940;
           const wy = startY + cometLocalT * 105;
           const sx = wx - CAM_X;
@@ -888,7 +983,7 @@
           }
         }
 
-        // 3. Soft Volumetric Desert Clouds drifting seamlessly TV 1 -> TV 2
+        // 3. Soft Volumetric Desert Clouds drifting TV 1 -> TV 2
         for (const c of worldClouds) {
           const wx = ((c.x0 + tSec * c.speed) % (WORLD_W + 800)) - 400;
           const sx = wx - CAM_X;
@@ -897,81 +992,23 @@
           }
         }
 
-        // 4. Realistic Distant Horizon Train Lights gliding along the real railroad ridge (TV 1 -> TV 2)
-        const trainWx = ((tSec * 72) % (WORLD_W + 900)) - 300;
-        const trainSx = trainWx - CAM_X;
-        if (trainSx > -380 && trainSx < VIEW_W + 380) {
-          drawDistantHorizonTrain(trainSx, 622, tSec);
-        }
+        // 4. Visibly Flickering Porch Edison String Lights under cabin eaves (BOTH TV 1 & TV 2)
+        drawPorchStringLights(tSec);
 
-        // 5. Soft Desert Wind Dust Wisps drifting TV 1 -> TV 2
-        for (const dw of worldDustWisps) {
-          const wx = ((dw.x0 + tSec * dw.speed) % (WORLD_W + 500)) - 250;
-          const sx = wx - CAM_X;
-          if (sx > -dw.w && sx < VIEW_W + dw.w) {
-            const dg = ctx.createLinearGradient(sx - dw.w / 2, dw.y, sx + dw.w / 2, dw.y);
-            dg.addColorStop(0, 'rgba(235, 175, 120, 0)');
-            dg.addColorStop(0.5, `rgba(235, 175, 120, ${dw.alpha})`);
-            dg.addColorStop(1, 'rgba(235, 175, 120, 0)');
-            ctx.fillStyle = dg;
-            ctx.fillRect(sx - dw.w / 2, dw.y, dw.w, 16);
-          }
-        }
-
-        // 6. Photorealistic Optical Flicker on Real Photographed Lanterns, Campfire & Edison Bulbs (TV 2)
+        // 5. Visibly Flickering Campfire Flames + Smoke + Firelight Bounce aligned to right-half stone firepit (TV 2)
         if (feed === 2) {
-          ctx.save();
-          ctx.globalCompositeOperation = 'screen';
-          // Real brass oil lanterns & stone campfire natural warm breathing bloom
-          for (const lp of tv2Lights) {
-            const flick = 0.14 + (Math.sin(tSec * lp.speed + lp.x) * 0.5 + 0.5) * 0.14;
-            const lg = ctx.createRadialGradient(lp.x, lp.y, 8, lp.x, lp.y, lp.r);
-            lg.addColorStop(0, `rgba(255, 195, 85, ${flick})`);
-            lg.addColorStop(0.5, `rgba(255, 120, 30, ${flick * 0.45})`);
-            lg.addColorStop(1, 'rgba(255, 90, 10, 0)');
-            ctx.fillStyle = lg;
-            ctx.beginPath();
-            ctx.arc(lp.x, lp.y, lp.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          // Real Edison bulbs warm halo shimmer
-          edisonBulbs.forEach((b, idx) => {
-            const pulse = 0.18 + (Math.sin(tSec * 2.5 + idx * 1.1) * 0.5 + 0.5) * 0.16;
-            const bg = ctx.createRadialGradient(b.x, b.y, 3, b.x, b.y, 58);
-            bg.addColorStop(0, `rgba(255, 232, 150, ${pulse})`);
-            bg.addColorStop(1, 'rgba(255, 160, 45, 0)');
-            ctx.fillStyle = bg;
-            ctx.beginPath();
-            ctx.arc(b.x, b.y, 58, 0, Math.PI * 2);
-            ctx.fill();
-          });
-          ctx.restore();
-
-          // Soft curling campfire smoke rising naturally from the REAL stone firepit
-          for (let i = 0; i < 8; i++) {
-            const p = ((tSec * 0.36 + i * 0.125) % 1);
-            const sx = 1268 + p * 110 + Math.sin(tSec * 1.3 + i * 2) * 16;
-            const sy = 760 - p * 280;
-            const sr = 20 + p * 65;
-            const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, sr);
-            sg.addColorStop(0, `rgba(205, 192, 185, ${(1 - p) * 0.12})`);
-            sg.addColorStop(1, 'rgba(205, 192, 185, 0)');
-            ctx.fillStyle = sg;
-            ctx.beginPath();
-            ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-            ctx.fill();
-          }
+          drawFlickeringCampfire(1228, 845, tSec);
         }
 
-        // 7. Wind-swept glowing campfire embers drifting TV 1 -> TV 2
+        // 6. Rising campfire embers drifting continuously TV 1 -> TV 2
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         for (const em of worldEmbers) {
           const wx = (em.x0 + tSec * em.vx) % WORLD_W;
-          const wy = 420 + (((em.y0 + tSec * em.vy - 420) % 580) + 580) % 580;
+          const wy = 380 + (((em.y0 + tSec * em.vy - 380) % 620) + 620) % 620;
           const sx = wx - CAM_X;
-          if (sx < GLASS.x || sx > GLASS.x + GLASS.w) continue;
-          const a = Math.max(0, Math.min(0.8, ((wy - 420) / 500) * 0.85));
+          if (sx < 0 || sx > VIEW_W) continue;
+          const a = Math.max(0, Math.min(0.85, ((wy - 380) / 540) * 0.9));
           ctx.fillStyle = `rgba(255, 195, 85, ${a})`;
           ctx.beginPath();
           ctx.arc(sx, wy, em.r, 0, Math.PI * 2);
@@ -979,7 +1016,7 @@
         }
         ctx.restore();
 
-        // 8. Midnight Fireworks launching straight out of the real cacti tips (ONLY at/after midnight or manual trigger!)
+        // 7. Midnight Fireworks launching out of cacti tips (ONLY at/after midnight or manual trigger!)
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         for (let i = worldFireworks.length - 1; i >= 0; i--) {
@@ -994,7 +1031,7 @@
             const ease = 1 - Math.pow(1 - prog, 2);
             const rx = lx + (bx - lx) * ease;
             const ry = fw.launchY - (fw.launchY - fw.burstY) * ease;
-            if (lx > GLASS.x && lx < GLASS.x + GLASS.w && ageSec < 0.22) {
+            if (lx > 0 && lx < VIEW_W && ageSec < 0.22) {
               const flashA = 1 - ageSec / 0.22;
               const fg = ctx.createRadialGradient(lx, fw.launchY, 2, lx, fw.launchY, 48 * flashA + 10);
               fg.addColorStop(0, `rgba(255, 250, 210, ${flashA})`);
@@ -1004,26 +1041,25 @@
               ctx.arc(lx, fw.launchY, 48 * flashA + 10, 0, Math.PI * 2);
               ctx.fill();
             }
-            if (rx > GLASS.x && rx < GLASS.x + GLASS.w) {
-              ctx.strokeStyle = 'rgba(255, 228, 150, 0.78)';
-              ctx.lineWidth = 2.8;
+            if (rx > 0 && rx < VIEW_W) {
+              ctx.strokeStyle = 'rgba(255, 228, 150, 0.8)';
+              ctx.lineWidth = 3;
               ctx.beginPath();
               ctx.moveTo(rx, ry);
-              ctx.lineTo(rx - (bx - lx) * 0.08, ry + 32);
+              ctx.lineTo(rx - (bx - lx) * 0.08, ry + 34);
               ctx.stroke();
             }
           } else {
             const bt = ageSec - 0.55;
             const life = Math.max(0, 1 - bt / 2.05);
-            // Sky illumination flash on burst
             if (bt < 0.35 && bx > -200 && bx < VIEW_W + 200) {
-              const skyFlash = (1 - bt / 0.35) * 0.22;
-              const sg = ctx.createRadialGradient(bx, fw.burstY, 10, bx, fw.burstY, 340);
+              const skyFlash = (1 - bt / 0.35) * 0.24;
+              const sg = ctx.createRadialGradient(bx, fw.burstY, 10, bx, fw.burstY, 360);
               sg.addColorStop(0, `rgba(255, 225, 150, ${skyFlash})`);
               sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
               ctx.fillStyle = sg;
               ctx.beginPath();
-              ctx.arc(bx, fw.burstY, 340, 0, Math.PI * 2);
+              ctx.arc(bx, fw.burstY, 360, 0, Math.PI * 2);
               ctx.fill();
             }
             ctx.globalAlpha = life;
@@ -1031,7 +1067,7 @@
             for (const ray of fw.rays) {
               const px = bx + ray.vx * bt * (1 - bt * 0.14);
               const py = fw.burstY + ray.vy * bt + 68 * bt * bt;
-              if (px > GLASS.x && px < GLASS.x + GLASS.w && py > GLASS.y && py < GLASS.y + GLASS.h) {
+              if (px > 0 && px < VIEW_W && py > 0 && py < VIEW_H) {
                 ctx.beginPath();
                 ctx.arc(px, py, ray.size * life, 0, Math.PI * 2);
                 ctx.fill();
@@ -1042,12 +1078,11 @@
         }
         ctx.restore();
 
-        // 9. Foreground Directional Signpost on TV 1 (strictly inside window glass bounds!)
+        // 8. Foreground Directional Signpost on TV 1 (OUTSIDE the glass & BEHIND the matching cabin window mullions!)
         if (feed === 1) {
-          drawTrailSignpost(1395, 1015, tSec);
+          drawTrailSignpost(1390, 1015, tSec);
         }
 
-        ctx.restore(); // End strict GLASS clip!
         requestAnimationFrame(tick);
       }
 
