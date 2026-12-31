@@ -186,55 +186,55 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
     }
 
-    /* Tasteful Bottom Sill Wooden Plaque with Blinking-Colon Countdown */
+    /* Slim Carved Wooden Saloon Plaque tucked neatly on the bottom wood window sill */
     .sill-plaque {
       position: absolute;
-      bottom: 44px;
+      bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 12;
       display: flex;
       align-items: center;
-      gap: 24px;
-      padding: 10px 30px;
-      border-radius: 14px;
-      background: linear-gradient(180deg, rgba(32, 16, 8, 0.88) 0%, rgba(16, 8, 4, 0.94) 100%);
-      border: 2px solid rgba(245, 197, 66, 0.65);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), 0 0 28px rgba(245, 197, 66, 0.22);
+      gap: 20px;
+      padding: 6px 26px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(28, 14, 7, 0.92) 0%, rgba(14, 7, 3, 0.96) 100%);
+      border: 1.5px solid rgba(245, 197, 66, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
       white-space: nowrap;
     }
 
     .plaque-logo {
-      height: 44px;
+      height: 30px;
       width: auto;
-      filter: drop-shadow(0 2px 10px rgba(245, 197, 66, 0.45));
+      filter: drop-shadow(0 2px 8px rgba(245, 197, 66, 0.45));
     }
 
     .plaque-title {
       font-family: 'Rye', serif;
-      font-size: 24px;
-      letter-spacing: 3px;
+      font-size: 18px;
+      letter-spacing: 2.5px;
       color: var(--gold-bright);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
       white-space: nowrap;
     }
 
     .plaque-divider {
       width: 2px;
-      height: 34px;
-      background: rgba(245, 197, 66, 0.45);
+      height: 24px;
+      background: rgba(245, 197, 66, 0.4);
     }
 
     .plaque-cd-wrap {
       display: flex;
       align-items: baseline;
-      gap: 12px;
+      gap: 10px;
     }
 
     .plaque-cd-label {
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 800;
-      letter-spacing: 3px;
+      letter-spacing: 2.5px;
       color: rgba(255, 232, 158, 0.8);
       text-transform: uppercase;
       white-space: nowrap;
@@ -242,12 +242,12 @@
 
     .plaque-cd {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 34px;
+      font-size: 24px;
       font-weight: 800;
       letter-spacing: 2px;
       color: #ffffff;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 18px rgba(245, 197, 66, 0.6);
+      text-shadow: 0 0 14px rgba(245, 197, 66, 0.55);
       white-space: nowrap;
     }
 
@@ -590,11 +590,47 @@
         { cycleSec: 71, offsetSec: 52, y: 805, speed: 175, dir: -1, scale: 1.0 }
       ];
 
-      // 5d. Foreground Desert Lizards darting across rocks & wooden window sill
+      // 5d. Foreground Desert Lizards darting across rocks & wooden window sill (Both TV 1 & TV 2)
       const desertLizards = [
         { x0: 260, y: 955, range: 420, cycleSec: 14, offset: 1.5, scale: 1.0 },
         { x0: 980, y: 982, range: 360, cycleSec: 18, offset: 7.2, scale: 0.85 },
         { x0: 1520, y: 965, range: 280, cycleSec: 16, offset: 11.4, scale: 0.9 }
+      ];
+
+      // 5e. Wind-blown desert dust streaks & glowing fireflies across full 3840px world (TV 1 -> TV 2)
+      const worldDustWisps = Array.from({ length: 24 }, (_, i) => ({
+        x0: (i / 24) * WORLD_W + rand() * 140,
+        y: 660 + rand() * 310,
+        w: 160 + rand() * 260,
+        speed: 95 + rand() * 85,
+        alpha: 0.04 + rand() * 0.06
+      }));
+
+      const worldFireflies = Array.from({ length: 42 }, () => ({
+        x0: rand() * WORLD_W,
+        y0: 560 + rand() * 410,
+        vx: 16 + rand() * 24,
+        phase: rand() * Math.PI * 2,
+        ampY: 14 + rand() * 26,
+        blinkSpeed: 2.2 + rand() * 3.0
+      }));
+
+      // 5f. Soft floating cabin interior dust motes (inside the glass)
+      const cabinMotes = Array.from({ length: 34 }, () => ({
+        x: rand() * VIEW_W,
+        y: rand() * VIEW_H,
+        r: 1.0 + rand() * 2.2,
+        vx: (rand() - 0.5) * 6,
+        vy: -(3 + rand() * 7),
+        phase: rand() * Math.PI * 2
+      }));
+
+      // 5g. Edison string light bulb positions on TV 2 porch eaves
+      const edisonBulbs = [
+        { x: 182, y: 154 }, { x: 318, y: 166 }, { x: 458, y: 145 },
+        { x: 580, y: 116 }, { x: 745, y: 132 }, { x: 896, y: 152 },
+        { x: 1054, y: 150 }, { x: 1200, y: 122 }, { x: 1372, y: 112 },
+        { x: 1505, y: 142 }, { x: 1642, y: 158 }, { x: 1762, y: 136 }
       ];
 
       // 6. Synchronized World Fireworks (ONLY at/after midnight or manual trigger!)
@@ -1066,6 +1102,105 @@
         ctx.restore();
       }
 
+      // Living Animated Campfire Flames & Rising Smoke Plume (TV 2 Firepit at x=1142, y=765)
+      function drawLivingCampfire(x, y, tSec) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Drifting campfire smoke curling upward & right in desert breeze
+        for (let i = 0; i < 8; i++) {
+          const p = ((tSec * 0.55 + i * 0.13) % 1);
+          const sx = p * 85 + Math.sin(tSec * 1.6 + i * 2) * 14;
+          const sy = -45 - p * 230;
+          const sr = 12 + p * 44;
+          ctx.fillStyle = `rgba(195, 175, 165, ${(1 - p) * 0.16})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Warm ground bounce glow
+        const flick = 0.22 + Math.sin(tSec * 11) * 0.06 + Math.cos(tSec * 17) * 0.04;
+        const g = ctx.createRadialGradient(0, -15, 8, 0, -15, 165);
+        g.addColorStop(0, `rgba(255, 170, 50, ${flick})`);
+        g.addColorStop(0.5, `rgba(255, 95, 20, ${flick * 0.45})`);
+        g.addColorStop(1, 'rgba(255, 60, 0, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, -15, 165, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dancing multi-layered flame tongues
+        const tongues = [
+          { ox: -16, h: 52, w: 18, speed: 9.5, col: 'rgba(255, 90, 15, 0.78)' },
+          { ox: 14, h: 48, w: 17, speed: 11.2, col: 'rgba(255, 110, 20, 0.75)' },
+          { ox: 0, h: 72, w: 22, speed: 8.4, col: 'rgba(255, 165, 35, 0.85)' },
+          { ox: -3, h: 44, w: 13, speed: 13.0, col: 'rgba(255, 240, 165, 0.92)' }
+        ];
+        for (const f of tongues) {
+          const sway = Math.sin(tSec * f.speed + f.ox) * 9;
+          const stretch = f.h + Math.cos(tSec * (f.speed * 0.8) + f.ox) * 12;
+          ctx.fillStyle = f.col;
+          ctx.beginPath();
+          ctx.moveTo(f.ox - f.w, 0);
+          ctx.quadraticCurveTo(f.ox - f.w * 0.6 + sway * 0.5, -stretch * 0.55, f.ox + sway, -stretch);
+          ctx.quadraticCurveTo(f.ox + f.w * 0.6 + sway * 0.5, -stretch * 0.55, f.ox + f.w, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Spinning Wooden Frontier Windmill next to TV 1 Water Tower
+      function drawSpinningWindmill(x, y, tSec) {
+        ctx.save();
+        ctx.translate(x, y);
+        // Tall slender timber trestle
+        ctx.strokeStyle = 'rgba(28, 15, 9, 0.88)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-14, 72); ctx.lineTo(-4, 0);
+        ctx.moveTo(14, 72); ctx.lineTo(4, 0);
+        ctx.moveTo(-10, 48); ctx.lineTo(10, 48);
+        ctx.moveTo(-7, 24); ctx.lineTo(7, 24);
+        ctx.stroke();
+
+        // Rotating 8-blade wind wheel
+        ctx.rotate(tSec * 1.45);
+        ctx.strokeStyle = 'rgba(42, 24, 14, 0.92)';
+        ctx.lineWidth = 2.4;
+        for (let b = 0; b < 8; b++) {
+          ctx.rotate(Math.PI / 4);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -28);
+          ctx.lineTo(7, -24);
+          ctx.lineTo(4, -8);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(52, 30, 18, 0.82)';
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Subtle swaying foreground desert grass tufts
+      function drawSwayingGrass(x, y, tSec, phase) {
+        ctx.save();
+        ctx.translate(x, y);
+        const wind = Math.sin(tSec * 2.2 + phase) * 8 + Math.sin(tSec * 4.5 + phase) * 3;
+        ctx.strokeStyle = 'rgba(34, 42, 22, 0.72)';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        for (let i = -3; i <= 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * 4, 0);
+          ctx.quadraticCurveTo(i * 6 + wind * 0.5, -18, i * 9 + wind, -32 - Math.abs(i) * 3);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       // Frontier Directional Crossroads Signpost on TV 1 (Feed 1)
       function drawTrailSignpost(posX, posY, timeSec) {
         ctx.save();
@@ -1445,31 +1580,78 @@
           }
         }
 
-        // 7b. Desert Lizards darting across warm rocks & wooden sill
-        if (feed === 1) {
-          for (const liz of desertLizards) {
-            const lt = (tSec + liz.offset) % liz.cycleSec;
-            // Quick dart for 2.2s, pause 4s, dart back 2.2s, pause
-            let prog = 0;
-            let dir = 1;
-            let moving = false;
-            if (lt < 2.2) {
-              prog = lt / 2.2;
-              dir = 1;
-              moving = true;
-            } else if (lt < 7.0) {
-              prog = 1;
-              dir = 1;
-            } else if (lt < 9.2) {
-              prog = 1 - (lt - 7.0) / 2.2;
-              dir = -1;
-              moving = true;
-            } else {
-              prog = 0;
-              dir = -1;
-            }
-            drawDesertLizard(liz.x0 + prog * liz.range, liz.y, dir, liz.scale, tSec, moving);
+        // 7b. Desert Lizards darting across warm rocks & wooden sill (BOTH TV 1 & TV 2!)
+        for (const liz of desertLizards) {
+          const lt = (tSec + liz.offset + (feed === 2 ? 4.5 : 0)) % liz.cycleSec;
+          let prog = 0;
+          let dir = 1;
+          let moving = false;
+          if (lt < 2.2) {
+            prog = lt / 2.2;
+            dir = 1;
+            moving = true;
+          } else if (lt < 7.0) {
+            prog = 1;
+            dir = 1;
+          } else if (lt < 9.2) {
+            prog = 1 - (lt - 7.0) / 2.2;
+            dir = -1;
+            moving = true;
+          } else {
+            prog = 0;
+            dir = -1;
           }
+          drawDesertLizard(liz.x0 + prog * liz.range, liz.y, dir, liz.scale, tSec, moving);
+        }
+
+        // 7c. Wind-swept desert dust wisps gliding seamlessly TV 1 -> TV 2
+        for (const dw of worldDustWisps) {
+          const wx = ((dw.x0 + tSec * dw.speed) % (WORLD_W + 400)) - 200;
+          const sx = wx - CAM_X;
+          if (sx > -dw.w && sx < VIEW_W + dw.w) {
+            const dg = ctx.createLinearGradient(sx - dw.w / 2, dw.y, sx + dw.w / 2, dw.y);
+            dg.addColorStop(0, 'rgba(235, 175, 115, 0)');
+            dg.addColorStop(0.5, `rgba(235, 175, 115, ${dw.alpha})`);
+            dg.addColorStop(1, 'rgba(235, 175, 115, 0)');
+            ctx.fillStyle = dg;
+            ctx.fillRect(sx - dw.w / 2, dw.y, dw.w, 12);
+          }
+        }
+
+        // 7d. Glowing desert fireflies drifting continuously TV 1 -> TV 2
+        for (const ff of worldFireflies) {
+          const wx = (ff.x0 + tSec * ff.vx) % WORLD_W;
+          const sx = wx - CAM_X;
+          if (sx < 0 || sx > VIEW_W) continue;
+          const fy = ff.y0 + Math.sin(tSec * 1.4 + ff.phase) * ff.ampY;
+          const glow = 0.15 + (Math.sin(tSec * ff.blinkSpeed + ff.phase) * 0.5 + 0.5) * 0.8;
+          const fg = ctx.createRadialGradient(sx, fy, 0, sx, fy, 12);
+          fg.addColorStop(0, `rgba(255, 245, 150, ${glow})`);
+          fg.addColorStop(1, 'rgba(255, 200, 60, 0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.arc(sx, fy, 12, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 7e. Scene-specific living details: TV 1 Spinning Windmill & Swaying Grass | TV 2 Living Campfire & Twinkling Edison String Lights
+        if (feed === 1) {
+          drawSpinningWindmill(442, 558, tSec);
+          [210, 480, 790, 1120, 1680].forEach((gx, idx) => drawSwayingGrass(gx, 1005, tSec, idx * 1.4));
+        } else {
+          // Living crackling campfire flames + smoke plume right on TV 2 firepit
+          drawLivingCampfire(1142, 775, tSec);
+          // Warm pulsing halos on all 12 Edison string lights across top porch eaves
+          edisonBulbs.forEach((b, idx) => {
+            const pulse = 0.22 + (Math.sin(tSec * 2.8 + idx * 0.9) * 0.5 + 0.5) * 0.22;
+            const bg = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, 58);
+            bg.addColorStop(0, `rgba(255, 232, 145, ${pulse})`);
+            bg.addColorStop(1, 'rgba(255, 165, 45, 0)');
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, 58, 0, Math.PI * 2);
+            ctx.fill();
+          });
         }
 
         // 8. Warm flickering lantern & campfire light pools
@@ -1543,6 +1725,18 @@
         }
 
         ctx.restore();
+
+        // 12. Subtle warm cabin interior air dust motes (drifting softly INSIDE the cabin in front of the glass)
+        for (const m of cabinMotes) {
+          const mx = ((m.x + tSec * m.vx) % VIEW_W + VIEW_W) % VIEW_W;
+          const my = ((m.y + tSec * m.vy) % VIEW_H + VIEW_H) % VIEW_H;
+          const ma = 0.08 + (Math.sin(tSec * 1.5 + m.phase) * 0.5 + 0.5) * 0.14;
+          ctx.fillStyle = `rgba(255, 225, 175, ${ma})`;
+          ctx.beginPath();
+          ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
         requestAnimationFrame(tick);
       }
 
