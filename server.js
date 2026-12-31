@@ -30,6 +30,7 @@ function defaultState() {
     slideDurationSec: 20,
     paused: false,
     locked: false,
+    skyMode: 'realtime', // 'realtime' | 'sunset' | 'twilight' | 'night'
     globalOverride: null, // null | 'countdown' | 'karaoke' | 'wanted' | 'ambient' | 'midnight'
     testTargetEpochMs: null, // when set, overrides real NYE target for synchronized 10s test countdown
     tvModes: {
@@ -155,6 +156,7 @@ app.post('/api/state', verifyPin, (req, res) => {
   }
   if (typeof body.paused === 'boolean') state.paused = body.paused;
   if (typeof body.locked === 'boolean') state.locked = body.locked;
+  if (typeof body.skyMode === 'string') state.skyMode = body.skyMode;
   if ('globalOverride' in body) state.globalOverride = body.globalOverride || null;
   if (body.tvModes && typeof body.tvModes === 'object') {
     for (const [k, v] of Object.entries(body.tvModes)) {

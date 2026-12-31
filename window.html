@@ -11,9 +11,6 @@
     :root {
       --gold: #f5c542;
       --gold-bright: #ffe89e;
-      --wood-1: #24130a;
-      --wood-2: #120804;
-      --wood-highlight: rgba(255, 180, 90, 0.18);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
@@ -54,10 +51,22 @@
       inset: 0;
       background-size: 100% 100%;
       background-position: center center;
+      transition: filter 2.5s ease;
       z-index: 1;
     }
 
-    /* Living Sky, Stars, Lantern Glow, Embers & Fireworks Canvas (OUTSIDE the glass) */
+    /* Dynamic Real-Time Sky Wash (blends seamlessly over the open sky) */
+    #skyTint {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.42;
+      transition: background 2s ease, opacity 2s ease;
+    }
+
+    /* 3840x1080 Continuous World Canvas (Window 1 = 0..1920, Window 2 = 1920..3840) */
     #outdoorCanvas {
       position: absolute;
       inset: 0;
@@ -72,15 +81,15 @@
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(128deg, rgba(255, 240, 210, 0.04) 0%, transparent 26%, rgba(255, 220, 170, 0.025) 48%, transparent 62%);
+        linear-gradient(128deg, rgba(255, 240, 210, 0.045) 0%, transparent 26%, rgba(255, 220, 170, 0.025) 48%, transparent 62%);
       z-index: 5;
       pointer-events: none;
     }
 
-    /* Subtle Carved Wooden Saloon Plaque on Bottom Sill (doesn't block window view) */
+    /* Tasteful Bottom Sill Wooden Plaque with Blinking-Colon Countdown */
     .sill-plaque {
       position: absolute;
-      bottom: 48px;
+      bottom: 44px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 12;
@@ -175,7 +184,7 @@
 
     .sky-shoutout.is-visible { opacity: 1; }
 
-    /* Sky-Illuminated 10-Second Countdown & Midnight 2027 Overlay (Behind Window Mullions!) */
+    /* Sky-Illuminated 10-Second Countdown & Midnight 2027 Overlay */
     .sky-countdown-overlay {
       position: absolute;
       inset: 0;
@@ -240,10 +249,13 @@
       <!-- Illustrated Western Landscape Backdrop -->
       <div class="scenery-layer" id="sceneryLayer"></div>
 
-      <!-- Living Outdoor Sky, Stars, Lantern Glow, Embers & Fireworks Canvas -->
+      <!-- Real-Time Sky Atmospheric Wash -->
+      <div id="skyTint"></div>
+
+      <!-- 3840x1080 Continuous Dual-Window World Canvas -->
       <canvas id="outdoorCanvas" width="1920" height="1080"></canvas>
 
-      <!-- Sky-Illuminated 10s Countdown / Midnight 2027 (renders OUTSIDE the window panes!) -->
+      <!-- Sky-Illuminated 10s Countdown / Midnight 2027 -->
       <div class="sky-countdown-overlay" id="skyTenOverlay">
         <div class="sky-ten-num" id="skyTenNum">10</div>
       </div>
@@ -279,8 +291,15 @@
       const feed = params.get('feed') === '2' ? 2 : 1;
       const REAL_NYE_TARGET_MS = Date.parse('2027-01-01T00:00:00+13:00');
 
+      // Continuous 3840x1080 Virtual World spanning Window 1 (0..1920) -> Window 2 (1920..3840)
+      const WORLD_W = 3840;
+      const VIEW_W = 1920;
+      const VIEW_H = 1080;
+      const CAM_X = feed === 2 ? 1920 : 0;
+
       const stage = document.getElementById('stage');
       const sceneryLayer = document.getElementById('sceneryLayer');
+      const skyTint = document.getElementById('skyTint');
       const canvas = document.getElementById('outdoorCanvas');
       const ctx = canvas.getContext('2d');
       const plaqueCountdown = document.getElementById('plaqueCountdown');
@@ -291,7 +310,6 @@
       const skyMidnightOverlay = document.getElementById('skyMidnightOverlay');
       const skyShoutout = document.getElementById('skyShoutout');
 
-      // Set Feed 1 (Frontier Town & Mesas) vs Feed 2 (Canyon Porch & Campfire)
       sceneryLayer.style.backgroundImage = `url('images/window-feed-${feed}.jpg')`;
       plaqueTitle.textContent = feed === 2
         ? 'WESTERN KARAOKE FROM 8PM • COASTERS TAVERN'
@@ -309,12 +327,24 @@
       let serverOffsetMs = 0;
       let testTargetEpochMs = null;
       let forceMidnight = false;
+      let skyMode = 'realtime'; // realtime | sunset | twilight | night
       let lastTenSec = null;
       let midnightFired = false;
 
-      // Keyboard shortcuts: F = test fireworks, A = admin, R = remote, 1/2 = switch feed
+      // Deterministic PRNG so BOTH Window 1 & Window 2 generate IDENTICAL world objects
+      function mulberry32(seed) {
+        return function () {
+          let t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rand = mulberry32(20261231);
+
+      // Keyboard shortcuts: F = test fireworks, A = admin, R = remote, 1/2 = feed
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'f' || e.key === 'F') launchSalvo(6);
+        if (e.key === 'f' || e.key === 'F') launchWorldSalvo(Date.now() + serverOffsetMs, 6);
         else if (e.key === 'a' || e.key === 'A') window.open('admin.html', '_blank');
         else if (e.key === 'r' || e.key === 'R') window.open('remote.html', '_blank');
         else if (e.key === '1') window.location.search = '?feed=1';
@@ -344,6 +374,7 @@
               if (msg.serverTime) serverOffsetMs = msg.serverTime - Date.now();
               testTargetEpochMs = msg.state.testTargetEpochMs || null;
               forceMidnight = msg.state.globalOverride === 'midnight';
+              skyMode = msg.state.skyMode || 'realtime';
               if (!testTargetEpochMs && !forceMidnight) midnightFired = false;
 
               if (msg.state.globalOverride === 'wanted' && msg.state.wanted?.message) {
@@ -358,8 +389,7 @@
             } else if (msg.type === 'heartbeat' && msg.serverTime) {
               serverOffsetMs = msg.serverTime - Date.now();
             } else if (msg.type === 'fireworks') {
-              const delay = feed === 2 ? 280 : 0;
-              setTimeout(() => launchSalvo(7), delay);
+              launchWorldSalvo(msg.serverTime || (Date.now() + serverOffsetMs), 7);
             }
           } catch (e) {}
         });
@@ -368,81 +398,86 @@
       }
       connectWS();
 
-      // ================= LIVING OUTDOOR SKY & FIREWORKS ENGINE =================
-      const W = 1920;
-      const H = 1080;
-
-      const stars = Array.from({ length: 110 }, () => ({
-        x: Math.random() * W,
-        y: 28 + Math.random() * (H * 0.44),
-        r: 0.9 + Math.random() * 2.1,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.018 + Math.random() * 0.032
+      // ================= DETERMINISTIC 3840x1080 WORLD OBJECTS =================
+      // 1. Stars across full 3840px sky
+      const worldStars = Array.from({ length: 220 }, () => ({
+        x: rand() * WORLD_W,
+        y: 64 + rand() * 380,
+        r: 0.9 + rand() * 2.2,
+        phase: rand() * Math.PI * 2,
+        speed: 1.4 + rand() * 2.6
       }));
 
-      const embers = Array.from({ length: 52 }, () => ({
-        x: Math.random() * W,
-        y: H * 0.55 + Math.random() * (H * 0.45),
-        r: 1.4 + Math.random() * 2.8,
-        vy: -(0.35 + Math.random() * 1.15),
-        vx: (Math.random() - 0.5) * 0.45,
-        phase: Math.random() * Math.PI * 2
+      // 2. Volumetric layered desert clouds drifting seamlessly Window 1 -> Window 2
+      const worldClouds = Array.from({ length: 14 }, (_, i) => ({
+        x0: (i / 14) * WORLD_W + rand() * 200,
+        y: 110 + rand() * 250,
+        w: 280 + rand() * 360,
+        h: 48 + rand() * 58,
+        speed: 18 + rand() * 26, // px per second moving left -> right across TV1 -> TV2
+        opacity: 0.14 + rand() * 0.16
       }));
 
-      const shootingStars = [];
-      const fwParticles = [];
-      const fwRockets = [];
+      // 3. Desert hawks / night birds soaring gracefully Window 1 -> Window 2
+      const worldBirds = Array.from({ length: 5 }, (_, i) => ({
+        x0: i * 760 + rand() * 300,
+        yBase: 170 + rand() * 210,
+        speed: 62 + rand() * 34,
+        wingSpeed: 4.5 + rand() * 2.5,
+        scale: 0.7 + rand() * 0.55,
+        amp: 16 + rand() * 22
+      }));
+
+      // 4. Rolling desert tumbleweeds crossing dusty frontier road Window 1 -> Window 2
+      const worldTumbleweeds = Array.from({ length: 3 }, (_, i) => ({
+        x0: i * 1280 + rand() * 400,
+        yBase: 825 + rand() * 45,
+        speed: 88 + rand() * 38,
+        radius: 18 + rand() * 12,
+        bounceSpeed: 3.4 + rand() * 1.4
+      }));
+
+      // 5. Wind-swept glowing fireflies & campfire embers crossing Window 1 -> Window 2
+      const worldEmbers = Array.from({ length: 95 }, () => ({
+        x0: rand() * WORLD_W,
+        y0: 460 + rand() * 560,
+        vx: 26 + rand() * 44, // steady desert breeze Window 1 -> Window 2
+        vy: -(18 + rand() * 42),
+        r: 1.5 + rand() * 2.8,
+        phase: rand() * Math.PI * 2
+      }));
+
+      // 6. Synchronized World Fireworks (ONLY at/after midnight or manual trigger!)
+      const worldFireworks = [];
       const FW_PALETTE = ['#ffe89e', '#f5c542', '#ff9b26', '#ff4757', '#fff5d6', '#38bdf8'];
 
-      function spawnRocket(targetX, targetY) {
-        fwRockets.push({
-          x: targetX + (Math.random() - 0.5) * 140,
-          y: H * 0.72,
-          tx: targetX,
-          ty: targetY,
-          vx: (targetX - (targetX + (Math.random() - 0.5) * 80)) * 0.02,
-          vy: -(11 + Math.random() * 4.5),
-          color: FW_PALETTE[Math.floor(Math.random() * FW_PALETTE.length)]
-        });
-      }
-
-      function explode(x, y, color) {
-        const count = 64 + Math.floor(Math.random() * 28);
+      function launchWorldSalvo(baseTimeMs, count = 6) {
+        const sRand = mulberry32(Math.floor(baseTimeMs / 100) & 0xffffffff);
         for (let i = 0; i < count; i++) {
-          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
-          const speed = 1.8 + Math.random() * 7.2;
-          fwParticles.push({
-            x,
-            y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            life: 1,
-            decay: 0.01 + Math.random() * 0.011,
-            size: 2 + Math.random() * 2.8,
-            color
-          });
+          const startMs = baseTimeMs + i * 320;
+          const burstX = 320 + sRand() * (WORLD_W - 640);
+          const burstY = 120 + sRand() * 270;
+          const color = FW_PALETTE[Math.floor(sRand() * FW_PALETTE.length)];
+          const rays = [];
+          const rayCount = 56;
+          for (let k = 0; k < rayCount; k++) {
+            const a = (Math.PI * 2 * k) / rayCount + (sRand() - 0.5) * 0.14;
+            const spd = 85 + sRand() * 210;
+            rays.push({ vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, size: 2.2 + sRand() * 2.8 });
+          }
+          worldFireworks.push({ startMs, burstX, burstY, color, rays });
         }
       }
 
-      function launchSalvo(n = 5) {
-        for (let i = 0; i < n; i++) {
-          setTimeout(() => {
-            const x = 220 + Math.random() * (W - 440);
-            const y = 110 + Math.random() * (H * 0.34);
-            spawnRocket(x, y);
-          }, i * 260);
-        }
-      }
+      // Deterministic midnight fireworks scheduler (identical across both windows!)
+      let lastAutoFwSlot = -1;
 
-      // Warm lantern flicker glow points tailored to each window scene
+      // Warm lantern/campfire flicker points per feed
       const lanternPoints = feed === 1
-        ? [{ x: 340, y: 690, r: 160 }, { x: 580, y: 660, r: 140 }, { x: 1480, y: 740, r: 150 }]
-        : [{ x: 300, y: 720, r: 180 }, { x: 960, y: 780, r: 220 }, { x: 1620, y: 700, r: 170 }];
+        ? [{ x: 392, y: 650, r: 150 }, { x: 572, y: 650, r: 120 }, { x: 730, y: 675, r: 105 }]
+        : [{ x: 530, y: 675, r: 175 }, { x: 1140, y: 740, r: 240 }, { x: 1418, y: 675, r: 175 }];
 
-      let tClock = 0;
-
-      function updateTimeUI() {
-        const nowMs = Date.now() + serverOffsetMs;
+      function getNZHourFloat(nowMs) {
         const parts = new Intl.DateTimeFormat('en-NZ', {
           timeZone: 'Pacific/Auckland',
           hour: '2-digit',
@@ -450,10 +485,97 @@
           second: '2-digit',
           hour12: false
         }).formatToParts(new Date(nowMs));
-        const ch = parts.find((p) => p.type === 'hour')?.value || '00';
-        const cm = parts.find((p) => p.type === 'minute')?.value || '00';
-        const cs = parts.find((p) => p.type === 'second')?.value || '00';
-        plaqueClock.innerHTML = `${ch}<span class="blink-colon">:</span>${cm}<span class="blink-colon">:</span>${cs}`;
+        const h = Number(parts.find((p) => p.type === 'hour')?.value || 0);
+        const m = Number(parts.find((p) => p.type === 'minute')?.value || 0);
+        const s = Number(parts.find((p) => p.type === 'second')?.value || 0);
+        return { h, m, s, hourFloat: h + m / 60 + s / 3600 };
+      }
+
+      let lastSkyPhase = '';
+
+      function applyDynamicSky(hourFloat) {
+        // Determine sky phase: sunset (before 19:30), twilight (19:30-21:30), night (21:30+)
+        let phase = skyMode;
+        if (phase === 'realtime') {
+          if (hourFloat >= 6 && hourFloat < 19.5) phase = 'sunset';
+          else if (hourFloat >= 19.5 && hourFloat < 21.5) phase = 'twilight';
+          else phase = 'night';
+        }
+
+        if (phase !== lastSkyPhase) {
+          lastSkyPhase = phase;
+          if (phase === 'sunset') {
+            sceneryLayer.style.filter = 'brightness(1.12) saturate(1.22) sepia(0.14)';
+            skyTint.style.background = 'linear-gradient(180deg, rgba(255,150,55,0.45) 0%, rgba(255,95,45,0.35) 50%, rgba(120,40,10,0.08) 100%)';
+            skyTint.style.opacity = '0.52';
+          } else if (phase === 'twilight') {
+            sceneryLayer.style.filter = 'brightness(1.02) saturate(1.15)';
+            skyTint.style.background = 'linear-gradient(180deg, rgba(80,45,140,0.38) 0%, rgba(220,95,45,0.32) 52%, rgba(20,10,30,0.08) 100%)';
+            skyTint.style.opacity = '0.44';
+          } else {
+            sceneryLayer.style.filter = 'brightness(0.95) contrast(1.06) saturate(1.12)';
+            skyTint.style.background = 'linear-gradient(180deg, rgba(16,32,90,0.32) 0%, rgba(30,22,70,0.18) 55%, rgba(0,0,0,0) 100%)';
+            skyTint.style.opacity = '0.35';
+          }
+        }
+        return phase;
+      }
+
+      function drawCloud(x, y, w, h, alpha, phase) {
+        const tint = phase === 'sunset'
+          ? `rgba(255, 195, 130, ${alpha})`
+          : phase === 'twilight'
+          ? `rgba(235, 140, 120, ${alpha})`
+          : `rgba(145, 170, 230, ${alpha * 0.65})`;
+        ctx.fillStyle = tint;
+        ctx.beginPath();
+        ctx.ellipse(x, y, w * 0.5, h * 0.45, 0, 0, Math.PI * 2);
+        ctx.ellipse(x - w * 0.26, y + h * 0.1, w * 0.34, h * 0.35, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + w * 0.28, y + h * 0.08, w * 0.36, h * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawBird(x, y, scale, flap) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = 'rgba(18, 10, 14, 0.85)';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-18, flap * 10);
+        ctx.quadraticCurveTo(-8, -8 - flap * 6, 0, 0);
+        ctx.quadraticCurveTo(8, -8 - flap * 6, 18, flap * 10);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawTumbleweed(x, y, r, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.strokeStyle = 'rgba(65, 38, 18, 0.78)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 6; i++) {
+          ctx.rotate(Math.PI / 6);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r, r * 0.62, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function tick() {
+        const nowMs = Date.now() + serverOffsetMs;
+        const tSec = nowMs / 1000;
+        const { h, m, s, hourFloat } = getNZHourFloat(nowMs);
+        const phase = applyDynamicSky(hourFloat);
+
+        // Update clocks (with blinking colons!)
+        plaqueClock.innerHTML =
+          `${String(h).padStart(2, '0')}<span class="blink-colon">:</span>` +
+          `${String(m).padStart(2, '0')}<span class="blink-colon">:</span>` +
+          `${String(s).padStart(2, '0')}`;
 
         const targetMs = testTargetEpochMs || REAL_NYE_TARGET_MS;
         const diffMs = targetMs - nowMs;
@@ -485,55 +607,132 @@
           plaqueCountdown.innerHTML = `2027!`;
           if (!midnightFired) {
             midnightFired = true;
-            launchSalvo(10);
+            launchWorldSalvo(nowMs, 10);
+          }
+          // Deterministic continuous fireworks across both windows every 1.4s AFTER midnight
+          const slot = Math.floor(nowMs / 1400);
+          if (slot !== lastAutoFwSlot) {
+            lastAutoFwSlot = slot;
+            launchWorldSalvo(slot * 1400, 2);
           }
         }
-      }
 
-      function tick() {
-        tClock += 0.025;
-        updateTimeUI();
+        ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
-        ctx.clearRect(0, 0, W, H);
+        // Clip effects inside painted wooden window opening so everything stays OUTSIDE the glass!
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(86, 62, VIEW_W - 172, VIEW_H - 120);
+        ctx.clip();
 
-        // Twinkling Milky Way stars
-        for (const s of stars) {
-          s.phase += s.speed;
-          const a = 0.25 + (Math.sin(s.phase) * 0.5 + 0.5) * 0.72;
-          ctx.fillStyle = `rgba(255, 246, 215, ${a})`;
+        // 1. Live Celestial Body (Glowing Sun or Desert Moon traversing Window 1 -> Window 2!)
+        const celestialProgress = ((tSec * 6) % (WORLD_W + 400)) - 200; // smooth continuous traversal across TV1 -> TV2
+        const celX = celestialProgress - CAM_X;
+        const celArc = Math.sin((celestialProgress / WORLD_W) * Math.PI);
+        const celY = 340 - celArc * 210;
+        if (celX > -260 && celX < VIEW_W + 260) {
+          const isSun = phase === 'sunset';
+          const glowR = isSun ? 180 : 120;
+          const cg = ctx.createRadialGradient(celX, celY, 8, celX, celY, glowR);
+          cg.addColorStop(0, isSun ? 'rgba(255, 240, 175, 0.85)' : 'rgba(245, 248, 255, 0.78)');
+          cg.addColorStop(0.35, isSun ? 'rgba(255, 160, 60, 0.35)' : 'rgba(180, 210, 255, 0.25)');
+          cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = cg;
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.arc(celX, celY, glowR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = isSun ? '#fff1b8' : '#f4f7ff';
+          ctx.beginPath();
+          ctx.arc(celX, celY, isSun ? 40 : 28, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Occasional shooting star across desert sky
-        if (Math.random() < 0.004) {
-          shootingStars.push({
-            x: 150 + Math.random() * 1400,
-            y: 50 + Math.random() * 240,
-            vx: 12 + Math.random() * 8,
-            vy: 3 + Math.random() * 3.5,
-            life: 1
-          });
-        }
-        for (let i = shootingStars.length - 1; i >= 0; i--) {
-          const st = shootingStars[i];
-          st.x += st.vx;
-          st.y += st.vy;
-          st.life -= 0.032;
-          if (st.life <= 0) { shootingStars.splice(i, 1); continue; }
-          ctx.strokeStyle = `rgba(255, 240, 190, ${st.life})`;
-          ctx.lineWidth = 2.5;
+        // 2. Twinkling Milky Way Stars (strongest at twilight/night)
+        const starVis = phase === 'sunset' ? 0.25 : phase === 'twilight' ? 0.65 : 1.0;
+        for (const st of worldStars) {
+          const sx = st.x - CAM_X;
+          if (sx < 0 || sx > VIEW_W) continue;
+          const a = (0.2 + (Math.sin(tSec * st.speed + st.phase) * 0.5 + 0.5) * 0.78) * starVis;
+          ctx.fillStyle = `rgba(255, 248, 220, ${a})`;
           ctx.beginPath();
-          ctx.moveTo(st.x, st.y);
-          ctx.lineTo(st.x - st.vx * 4.5, st.y - st.vy * 4.5);
-          ctx.stroke();
+          ctx.arc(sx, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
         }
 
-        // Warm flickering lantern & campfire light pools
+        // 3. Deterministic Shooting Star streaking continuously from Window 1 -> Window 2 every 7 seconds!
+        const cometPeriod = 7.0;
+        const cometCycle = Math.floor(tSec / cometPeriod);
+        const cometLocalT = tSec % cometPeriod;
+        if (cometLocalT < 2.2) {
+          const cRand = mulberry32(cometCycle * 9973);
+          const startX = 400 + cRand() * 1400;
+          const startY = 85 + cRand() * 140;
+          const wx = startX + cometLocalT * 920; // crosses straight from TV1 into TV2!
+          const wy = startY + cometLocalT * 115;
+          const sx = wx - CAM_X;
+          const alpha = Math.sin((cometLocalT / 2.2) * Math.PI);
+          if (sx > -300 && sx < VIEW_W + 300) {
+            const tailGrad = ctx.createLinearGradient(sx, wy, sx - 210, wy - 26);
+            tailGrad.addColorStop(0, `rgba(255, 250, 220, ${alpha})`);
+            tailGrad.addColorStop(1, 'rgba(255, 220, 150, 0)');
+            ctx.strokeStyle = tailGrad;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(sx, wy);
+            ctx.lineTo(sx - 210, wy - 26);
+            ctx.stroke();
+
+            ctx.fillStyle = `rgba(255, 255, 240, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(sx, wy, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 4. Volumetric Desert Clouds gliding seamlessly Window 1 -> Window 2
+        for (const c of worldClouds) {
+          const wx = ((c.x0 + tSec * c.speed) % (WORLD_W + 700)) - 350;
+          const sx = wx - CAM_X;
+          if (sx > -c.w && sx < VIEW_W + c.w) {
+            drawCloud(sx, c.y, c.w, c.h, c.opacity, phase);
+          }
+        }
+
+        // 5. Occasional synchronized heat-lightning shimmer across both windows
+        const flashSlot = Math.floor(tSec / 19);
+        const flashLocal = tSec % 19;
+        if (flashLocal < 0.28 && (flashSlot % 2 === 0)) {
+          const intensity = Math.sin((flashLocal / 0.28) * Math.PI) * 0.16;
+          ctx.fillStyle = `rgba(255, 220, 180, ${intensity})`;
+          ctx.fillRect(0, 60, VIEW_W, 420);
+        }
+
+        // 6. Soaring Desert Hawks gliding continuously from Window 1 -> Window 2
+        for (const b of worldBirds) {
+          const wx = ((b.x0 + tSec * b.speed) % (WORLD_W + 240)) - 120;
+          const sx = wx - CAM_X;
+          if (sx > -80 && sx < VIEW_W + 80) {
+            const by = b.yBase + Math.sin(tSec * 1.1 + b.x0) * b.amp;
+            const flap = Math.sin(tSec * b.wingSpeed + b.x0);
+            drawBird(sx, by, b.scale, flap);
+          }
+        }
+
+        // 7. Rolling Tumbleweeds bouncing across dusty frontier road Window 1 -> Window 2
+        for (const tw of worldTumbleweeds) {
+          const wx = ((tw.x0 + tSec * tw.speed) % (WORLD_W + 240)) - 120;
+          const sx = wx - CAM_X;
+          if (sx > -60 && sx < VIEW_W + 60) {
+            const bounce = Math.abs(Math.sin(tSec * tw.bounceSpeed + tw.x0)) * 28;
+            drawTumbleweed(sx, tw.yBase - bounce, tw.radius, tSec * 3.8 + tw.x0);
+          }
+        }
+
+        // 8. Warm flickering lantern & campfire light pools
         for (let i = 0; i < lanternPoints.length; i++) {
           const lp = lanternPoints[i];
-          const flick = 0.08 + (Math.sin(tClock * 2.4 + i * 2.1) * 0.5 + 0.5) * 0.09;
+          const flick = 0.11 + (Math.sin(tSec * 5.2 + i * 2.1) * 0.5 + 0.5) * 0.12;
           const grad = ctx.createRadialGradient(lp.x, lp.y, 10, lp.x, lp.y, lp.r);
           grad.addColorStop(0, `rgba(255, 175, 65, ${flick})`);
           grad.addColorStop(1, 'rgba(255, 120, 20, 0)');
@@ -543,60 +742,59 @@
           ctx.fill();
         }
 
-        // Rising campfire sparks
-        for (const em of embers) {
-          em.phase += 0.03;
-          em.y += em.vy;
-          em.x += em.vx + Math.sin(em.phase) * 0.4;
-          if (em.y < H * 0.25) {
-            em.y = H * 0.96;
-            em.x = Math.random() * W;
+        // 9. Wind-swept Campfire Embers & Fireflies drifting continuously Window 1 -> Window 2
+        for (const em of worldEmbers) {
+          const wx = (em.x0 + tSec * em.vx) % WORLD_W;
+          const wy = 420 + (((em.y0 + tSec * em.vy - 420) % 600) + 600) % 600;
+          const sx = wx - CAM_X;
+          if (sx < 0 || sx > VIEW_W) continue;
+          const a = Math.max(0, Math.min(0.85, ((wy - 420) / 520) * 0.9));
+          ctx.fillStyle = `rgba(255, 195, 85, ${a})`;
+          ctx.beginPath();
+          ctx.arc(sx, wy, em.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 10. Synchronized World Fireworks (STRICTLY at/after midnight or manual trigger!)
+        for (let i = worldFireworks.length - 1; i >= 0; i--) {
+          const fw = worldFireworks[i];
+          const ageSec = (nowMs - fw.startMs) / 1000;
+          if (ageSec < 0) continue;
+          if (ageSec > 2.6) {
+            worldFireworks.splice(i, 1);
+            continue;
           }
-          const a = Math.max(0, Math.min(0.8, ((em.y - H * 0.25) / (H * 0.7)) * 0.85));
-          ctx.fillStyle = `rgba(255, 185, 75, ${a})`;
-          ctx.beginPath();
-          ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Fireworks ONLY at/after midnight (or manual admin trigger)
-        if ((midnightFired || forceMidnight) && Math.random() < 0.055) {
-          spawnRocket(220 + Math.random() * (W - 440), 100 + Math.random() * 280);
-        }
-
-        // Update rockets
-        for (let i = fwRockets.length - 1; i >= 0; i--) {
-          const r = fwRockets[i];
-          r.x += r.vx;
-          r.y += r.vy;
-          r.vy += 0.14;
-          ctx.fillStyle = r.color;
-          ctx.beginPath();
-          ctx.arc(r.x, r.y, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-          if (r.y <= r.ty || r.vy >= -1.2) {
-            explode(r.x, r.y, r.color);
-            fwRockets.splice(i, 1);
+          const bx = fw.burstX - CAM_X;
+          if (ageSec < 0.55) {
+            // Rocket rising into the desert sky
+            const prog = ageSec / 0.55;
+            const ry = 760 - (760 - fw.burstY) * (1 - Math.pow(1 - prog, 2));
+            if (bx > -40 && bx < VIEW_W + 40) {
+              ctx.fillStyle = fw.color;
+              ctx.beginPath();
+              ctx.arc(bx, ry, 3.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            // Huge burst that spills across the seam between Window 1 & Window 2!
+            const bt = ageSec - 0.55;
+            const life = Math.max(0, 1 - bt / 2.05);
+            ctx.globalAlpha = life;
+            ctx.fillStyle = fw.color;
+            for (const ray of fw.rays) {
+              const px = bx + ray.vx * bt * (1 - bt * 0.14);
+              const py = fw.burstY + ray.vy * bt + 68 * bt * bt;
+              if (px > -20 && px < VIEW_W + 20 && py > 0 && py < VIEW_H) {
+                ctx.beginPath();
+                ctx.arc(px, py, ray.size * life, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            ctx.globalAlpha = 1;
           }
         }
 
-        // Update firework burst sparks
-        for (let i = fwParticles.length - 1; i >= 0; i--) {
-          const p = fwParticles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.07;
-          p.vx *= 0.985;
-          p.life -= p.decay;
-          if (p.life <= 0) { fwParticles.splice(i, 1); continue; }
-          ctx.globalAlpha = p.life;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-
+        ctx.restore();
         requestAnimationFrame(tick);
       }
 

@@ -401,6 +401,12 @@
             <button class="btn btn-cyan" id="btnResetAuto">↺ Reset All Auto</button>
           </div>
           <div class="btn-row">
+            <button class="btn btn-cyan" data-sky="realtime">🌤 Live NZ Sky</button>
+            <button class="btn" data-sky="sunset">🌅 Sunset</button>
+            <button class="btn" data-sky="twilight">🌆 Twilight</button>
+            <button class="btn" data-sky="night">🌌 Midnight Sky</button>
+          </div>
+          <div class="btn-row">
             <button class="btn" id="btnTogglePause">⏸ Pause Slides</button>
             <button class="btn" id="btnToggleLock">🔒 Freeze Lock</button>
             <select id="selDuration" style="padding:8px 12px;border-radius:10px;background:#1d1828;color:#fff;border:1px solid var(--border);font-weight:700;">
@@ -630,6 +636,11 @@
         });
 
         document.getElementById('btnTest10s').addEventListener('click', () => postTrigger('test10s', '10s Synced Countdown Started!'));
+        document.querySelectorAll('[data-sky]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            postState({ skyMode: btn.dataset.sky }, `Sky Phase -> ${btn.dataset.sky.toUpperCase()}`);
+          });
+        });
         document.getElementById('btnFireworks').addEventListener('click', () => postTrigger('fireworks', 'Fireworks Wave Fired!'));
         document.getElementById('btnMidnightNow').addEventListener('click', () => postTrigger('midnightNow', 'MIDNIGHT 2027 LAUNCHED!'));
         document.getElementById('btnResetAuto').addEventListener('click', () => postTrigger('resetAuto', 'All 8 TVs Reset to Auto'));
