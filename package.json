@@ -1,0 +1,13 @@
+{
+  "name": "nye-2026",
+  "version": "1.0.0",
+  "description": "Coasters Tavern NYE 2026 -> 2027 Western Karaoke Multi-TV Synchronized Visuals",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}

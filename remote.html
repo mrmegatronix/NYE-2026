@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NYE-2026 Remote | DJ &amp; Bar Controller</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Montserrat:wght@700;800;900&family=Rye&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/otp-input.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #09060c;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      padding: 16px;
+    }
+
+    #pinGate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(6, 4, 10, 0.97);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .pin-card {
+      width: 100%;
+      max-width: 400px;
+      padding: 32px 24px;
+      border-radius: 20px;
+      background: #13101c;
+      border: 1.5px solid rgba(0, 196, 255, 0.35);
+      text-align: center;
+    }
+
+    .pin-card h1 {
+      font-family: 'Rye', serif;
+      font-size: 24px;
+      color: #ffe89e;
+      margin-bottom: 8px;
+    }
+
+    .pin-card p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 22px;
+    }
+
+    #remoteApp {
+      display: none;
+      max-width: 520px;
+      margin: 0 auto;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(245, 197, 66, 0.3);
+    }
+
+    .header h2 {
+      font-family: 'Rye', serif;
+      font-size: 20px;
+      color: #ffe89e;
+      white-space: nowrap;
+    }
+
+    .clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffe89e;
+      white-space: nowrap;
+    }
+
+    .blink-colon { animation: blink 1s steps(1, end) infinite; }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
+
+    .card {
+      background: #14101d;
+      border: 1px solid rgba(245, 197, 66, 0.28);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      color: #f5c542;
+      text-transform: uppercase;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 15px 12px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn-gold { background: linear-gradient(90deg, #b88014, #f5c542); color: #1a0b02; border-color: #ffe89e; }
+    .btn-red { background: linear-gradient(90deg, #991b1b, #dc2626); border-color: #fca5a5; }
+    .btn-cyan { background: rgba(0, 196, 255, 0.18); border-color: #00c4ff; color: #8be9ff; }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    input:focus { border-color: #f5c542; }
+
+    .status-toast {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #00ff88;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="pinGate">
+    <div class="pin-card">
+      <h1>NYE-2026 REMOTE</h1>
+      <p>Enter 6-digit PIN for DJ / Bar Remote Control</p>
+      <div id="otpContainer"></div>
+    </div>
+  </div>
+
+  <div id="remoteApp">
+    <div class="header">
+      <h2>🤠 NYE REMOTE</h2>
+      <div class="clock" id="remClock">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
+    </div>
+
+    <div class="status-toast" id="remStatus"></div>
+
+    <div class="card">
+      <div class="card-label">⚡ Instant Show Triggers</div>
+      <div class="btn-grid">
+        <button class="btn btn-gold" data-trigger="fireworks">🎆 Fireworks</button>
+        <button class="btn btn-red" data-trigger="test10s">⏱ Test 10s</button>
+        <button class="btn btn-red" data-trigger="midnightNow">🥂 2027 Now</button>
+        <button class="btn btn-cyan" data-trigger="resetAuto">↺ Auto Sync</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">📺 Switch All 8 TVs</div>
+      <div class="btn-grid">
+        <button class="btn" data-scene="countdown">Countdown</button>
+        <button class="btn" data-scene="karaoke">Karaoke</button>
+        <button class="btn" data-scene="wanted">Wanted</button>
+        <button class="btn" data-scene="ambient">Saloon</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">🎤 Quick Karaoke Update</div>
+      <input id="rSinger" type="text" placeholder="Now Singing (e.g. Billy Ray)">
+      <input id="rSong" type="text" placeholder="Song Title (e.g. Jolene)">
+      <button class="btn btn-gold" id="btnPushKaraoke">Update &amp; Show Karaoke</button>
+    </div>
+
+    <div class="card">
+      <div class="card-label">🤠 Quick Wanted Shoutout</div>
+      <input id="rShout" type="text" placeholder="Shoutout Message (e.g. Happy NYE Dave!)">
+      <button class="btn btn-red" id="btnPushShout">Broadcast Shoutout Now</button>
+    </div>
+  </div>
+
+  <script src="js/otp-input.js"></script>
+  <script>
+    (function () {
+      let activePin = sessionStorage.getItem('nye2026_pin') || '';
+
+      function flash(msg) {
+        const el = document.getElementById('remStatus');
+        el.textContent = msg;
+        setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 2400);
+      }
+
+      async function verifyPin(code) {
+        try {
+          const res = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin: code })
+          });
+          return res.ok;
+        } catch (e) {
+          return code === '123456';
+        }
+      }
+
+      function unlock(pin) {
+        activePin = pin;
+        sessionStorage.setItem('nye2026_pin', pin);
+        document.getElementById('pinGate').style.display = 'none';
+        document.getElementById('remoteApp').style.display = 'flex';
+        initRemote();
+      }
+
+      const otp = createOtpInput(document.getElementById('otpContainer'), {
+        length: 6,
+        validate: verifyPin,
+        onComplete: (code) => setTimeout(() => unlock(code), 350)
+      });
+
+      if (activePin) {
+        verifyPin(activePin).then((ok) => {
+          if (ok) unlock(activePin);
+          else otp.focus();
+        });
+      } else {
+        otp.focus();
+      }
+
+      function initRemote() {
+        setInterval(() => {
+          const parts = new Intl.DateTimeFormat('en-NZ', {
+            timeZone: 'Pacific/Auckland',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          }).formatToParts(new Date());
+          const h = parts.find((p) => p.type === 'hour')?.value || '00';
+          const m = parts.find((p) => p.type === 'minute')?.value || '00';
+          const s = parts.find((p) => p.type === 'second')?.value || '00';
+          document.getElementById('remClock').innerHTML = `${h}<span class="blink-colon">:</span>${m}<span class="blink-colon">:</span>${s}`;
+        }, 500);
+
+        document.querySelectorAll('[data-trigger]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const action = btn.dataset.trigger;
+            const res = await fetch('/api/trigger', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-nye-pin': activePin },
+              body: JSON.stringify({ action })
+            });
+            if (res.ok) flash(`Triggered: ${action.toUpperCase()}`);
+          });
+        });
+
+        document.querySelectorAll('[data-scene]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const scene = btn.dataset.scene;
+            const res = await fetch('/api/state', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-nye-pin': activePin },
+              body: JSON.stringify({ globalOverride: scene })
+            });
+            if (res.ok) flash(`All 8 TVs -> ${scene.toUpperCase()}`);
+          });
+        });
+
+        document.getElementById('btnPushKaraoke').addEventListener('click', async () => {
+          const nowSinging = document.getElementById('rSinger').value.trim();
+          const songTitle = document.getElementById('rSong').value.trim();
+          const res = await fetch('/api/state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-nye-pin': activePin },
+            body: JSON.stringify({
+              globalOverride: 'karaoke',
+              karaoke: {
+                ...(nowSinging ? { nowSinging } : {}),
+                ...(songTitle ? { songTitle } : {})
+              }
+            })
+          });
+          if (res.ok) flash('Karaoke Stage Updated on All 8 TVs!');
+        });
+
+        document.getElementById('btnPushShout').addEventListener('click', async () => {
+          const msg = document.getElementById('rShout').value.trim();
+          if (!msg) return;
+          const res = await fetch('/api/state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-nye-pin': activePin },
+            body: JSON.stringify({
+              globalOverride: 'wanted',
+              wanted: {
+                headline: 'LIVE SALOON SHOUTOUT',
+                message: msg
+              }
+            })
+          });
+          if (res.ok) flash('Shoutout Broadcast to All 8 TVs!');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

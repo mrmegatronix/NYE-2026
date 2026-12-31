@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NYE-2026 Admin | 8-TV Venue Floorplan Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Montserrat:wght@600;700;800;900&family=Rye&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/otp-input.css">
+  <style>
+    :root {
+      --gold: #f5c542;
+      --gold-bright: #ffe89e;
+      --pink-tv: #ff2ae2;
+      --crimson: #dc2626;
+      --bg: #08060b;
+      --panel: #13101a;
+      --border: rgba(245, 197, 66, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at top, #1b0e16 0%, var(--bg) 65%);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* PIN Gate Overlay */
+    #pinGate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(6, 4, 10, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .pin-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 36px 32px;
+      border-radius: 20px;
+      background: #12101b;
+      border: 1.5px solid rgba(0, 196, 255, 0.35);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 40px rgba(0, 196, 255, 0.12);
+      text-align: center;
+    }
+
+    .pin-card h1 {
+      font-family: 'Rye', serif;
+      font-size: 26px;
+      color: var(--gold-bright);
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .pin-card p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 24px;
+    }
+
+    /* Admin Dashboard */
+    #adminApp {
+      display: none;
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topbar-left img { height: 46px; }
+    .topbar-title {
+      font-family: 'Rye', serif;
+      font-size: 24px;
+      color: var(--gold-bright);
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .topbar-clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 8px 18px;
+      border-radius: 10px;
+      background: #14111d;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .blink-colon { animation: blink 1s steps(1, end) infinite; }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1120px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    /* Interactive 8-TV Venue Floorplan */
+    .floorplan-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10.5;
+      background: #162436;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .floorplan-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+      text-transform: uppercase;
+    }
+
+    .tv-node {
+      position: absolute;
+      background: var(--pink-tv);
+      border: 2px solid #140812;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0d050c;
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 0 12px rgba(255, 42, 226, 0.45);
+    }
+
+    .tv-node:hover {
+      transform: scale(1.06);
+      z-index: 5;
+    }
+
+    .tv-node.is-selected {
+      outline: 3px solid #00e5ff;
+      outline-offset: 2px;
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.8);
+      z-index: 6;
+    }
+
+    .tv-node.is-online::after {
+      content: '';
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #00ff88;
+      border: 2px solid #08120e;
+      box-shadow: 0 0 8px #00ff88;
+    }
+
+    /* Exact Pink Box Coordinates matching uploaded venue layout */
+    .tv-1 { left: 7%; top: 2%; width: 16%; height: 4.8%; }
+    .tv-2 { left: 30%; top: 2.5%; width: 16%; height: 4.8%; }
+    .tv-3 { left: 2.4%; top: 49%; width: 3.2%; height: 24%; writing-mode: vertical-rl; }
+    .tv-4 { left: 1.5%; top: 82%; width: 16%; height: 4.8%; }
+    .tv-5 { left: 19%; top: 92.5%; width: 16%; height: 4.8%; }
+    .tv-6 { left: 37.5%; top: 92.5%; width: 16%; height: 4.8%; }
+    .tv-7 { left: 62%; top: 92.5%; width: 16%; height: 4.8%; }
+    .tv-8 { left: 79%; top: 92.5%; width: 16%; height: 4.8%; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--gold); }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: linear-gradient(90deg, #b88014, #f5c542); color: #160a02; border-color: var(--gold-bright); }
+    .btn-red { background: linear-gradient(90deg, #991b1b, #dc2626); border-color: #fca5a5; }
+    .btn-cyan { background: rgba(0, 196, 255, 0.18); border-color: #00c4ff; color: #7ee8ff; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: rgba(255, 232, 158, 0.8);
+      text-transform: uppercase;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--gold);
+    }
+
+    .tv-links-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .tv-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tv-link:hover { border-color: var(--pink-tv); color: #ffffff; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: #0f2419;
+      border: 1.5px solid #00ff88;
+      color: #00ff88;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.is-visible { opacity: 1; }
+  </style>
+</head>
+<body>
+  <!-- PIN-Coded Access Gate -->
+  <div id="pinGate">
+    <div class="pin-card">
+      <h1>NYE-2026 ADMIN</h1>
+      <p>Enter 6-digit operator PIN to unlock 8-TV Floorplan Control</p>
+      <div id="otpContainer"></div>
+    </div>
+  </div>
+
+  <!-- Main Admin Console -->
+  <div id="adminApp">
+    <div class="topbar">
+      <div class="topbar-left">
+        <img src="images/logo.png" alt="Coasters Tavern">
+        <div class="topbar-title">NYE-2026 • 8-TV FLOORPLAN CONTROL</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <a class="btn btn-cyan" href="remote.html" target="_blank">Open Mobile Remote</a>
+        <div class="topbar-clock" id="adminClock">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <!-- Left: Floorplan + Zone Routing -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="card-title">Venue Birds-Eye TV Map (Click TV to Target)</div>
+          <div id="selectedTargetLabel" style="font-size:12px;font-weight:800;color:#00e5ff;">TARGET: ALL 8 TVs</div>
+        </div>
+
+        <div class="floorplan-wrap" id="floorplan">
+          <div class="floorplan-label">COASTERS TAVERN FLOORPLAN</div>
+          <button class="tv-node tv-1" data-tv="1">TV 1</button>
+          <button class="tv-node tv-2" data-tv="2">TV 2</button>
+          <button class="tv-node tv-3" data-tv="3">TV 3</button>
+          <button class="tv-node tv-4" data-tv="4">TV 4</button>
+          <button class="tv-node tv-5" data-tv="5">TV 5</button>
+          <button class="tv-node tv-6" data-tv="6">TV 6</button>
+          <button class="tv-node tv-7" data-tv="7">TV 7</button>
+          <button class="tv-node tv-8" data-tv="8">TV 8</button>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-cyan" id="btnTargetAll">Select All 8 TVs</button>
+          <button class="btn" data-zone="1,2">North Pair (1-2)</button>
+          <button class="btn" data-zone="3,4">West &amp; Bar (3-4)</button>
+          <button class="btn" data-zone="5,6">South Left (5-6)</button>
+          <button class="btn" data-zone="7,8">South Right (7-8)</button>
+        </div>
+
+        <div class="card-title" style="margin-top:4px;">Assign Scene to Selected Target</div>
+        <div class="btn-row">
+          <button class="btn btn-gold" data-mode="auto">Auto Slideshow</button>
+          <button class="btn" data-mode="countdown">Countdown</button>
+          <button class="btn" data-mode="karaoke">Karaoke Stage</button>
+          <button class="btn" data-mode="wanted">Wanted Board</button>
+          <button class="btn" data-mode="ambient">Saloon Ambient</button>
+          <button class="btn btn-red" data-mode="midnight">Midnight 2027</button>
+        </div>
+
+        <div class="card-title" style="margin-top:4px;">Launch TV Displays</div>
+        <div class="tv-links-grid" id="tvLinksGrid"></div>
+      </div>
+
+      <!-- Right: Show Triggers + Karaoke + Shoutouts -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card">
+          <div class="card-title">Live Show Triggers (All 8 TVs Synced)</div>
+          <div class="btn-row">
+            <button class="btn btn-red" id="btnTest10s">⚡ Test 10s Countdown</button>
+            <button class="btn btn-gold" id="btnFireworks">🎆 Fireworks Wave</button>
+            <button class="btn btn-red" id="btnMidnightNow">🥂 Midnight 2027 Now</button>
+            <button class="btn btn-cyan" id="btnResetAuto">↺ Reset All Auto</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnTogglePause">⏸ Pause Slides</button>
+            <button class="btn" id="btnToggleLock">🔒 Freeze Lock</button>
+            <select id="selDuration" style="padding:8px 12px;border-radius:10px;background:#1d1828;color:#fff;border:1px solid var(--border);font-weight:700;">
+              <option value="10">10s / slide</option>
+              <option value="20" selected>20s / slide</option>
+              <option value="30">30s / slide</option>
+              <option value="45">45s / slide</option>
+              <option value="60">60s / slide</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🎤 Western Karaoke Stage Marquee</div>
+          <div class="field-grid">
+            <div class="field">
+              <label>Now Singing</label>
+              <input id="inNowSinging" type="text" placeholder="Singer Name">
+            </div>
+            <div class="field">
+              <label>Current Song</label>
+              <input id="inNowSong" type="text" placeholder="Song Title">
+            </div>
+            <div class="field">
+              <label>Up Next</label>
+              <input id="inUpNext" type="text" placeholder="Next Singer">
+            </div>
+            <div class="field">
+              <label>Up Next Song</label>
+              <input id="inUpNextSong" type="text" placeholder="Next Song">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-gold" id="btnSaveKaraoke">Update Karaoke Stage</button>
+            <button class="btn" id="btnShowKaraokeAll">Push Karaoke to All TVs</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🤠 Outlaw WANTED Shoutout / Promo</div>
+          <div class="field">
+            <label>Headline</label>
+            <input id="inWHeadline" type="text">
+          </div>
+          <div class="field">
+            <label>Main Message</label>
+            <input id="inWMessage" type="text">
+          </div>
+          <div class="field">
+            <label>Subtext</label>
+            <input id="inWSubtext" type="text">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-gold" id="btnSaveWanted">Update Wanted Board</button>
+            <button class="btn btn-red" id="btnPushWantedAll">Broadcast Wanted to All TVs</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Updated!</div>
+
+  <script src="js/otp-input.js"></script>
+  <script>
+    (function () {
+      let activePin = sessionStorage.getItem('nye2026_pin') || '';
+      let selectedTVs = [1, 2, 3, 4, 5, 6, 7, 8];
+      let currentState = null;
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('is-visible');
+        setTimeout(() => t.classList.remove('is-visible'), 2000);
+      }
+
+      async function verifyPin(code) {
+        try {
+          const res = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin: code })
+          });
+          return res.ok;
+        } catch (e) {
+          return code === '123456';
+        }
+      }
+
+      function unlockApp(pin) {
+        activePin = pin;
+        sessionStorage.setItem('nye2026_pin', pin);
+        document.getElementById('pinGate').style.display = 'none';
+        document.getElementById('adminApp').style.display = 'block';
+        initAdmin();
+      }
+
+      const otp = createOtpInput(document.getElementById('otpContainer'), {
+        length: 6,
+        validate: verifyPin,
+        onComplete: (code) => {
+          setTimeout(() => unlockApp(code), 380);
+        }
+      });
+
+      if (activePin) {
+        verifyPin(activePin).then((ok) => {
+          if (ok) unlockApp(activePin);
+          else otp.focus();
+        });
+      } else {
+        otp.focus();
+      }
+
+      function updateSelectionUI() {
+        document.querySelectorAll('.tv-node').forEach((el) => {
+          const id = Number(el.dataset.tv);
+          el.classList.toggle('is-selected', selectedTVs.includes(id));
+        });
+        const lbl = document.getElementById('selectedTargetLabel');
+        lbl.textContent = selectedTVs.length === 8 ? 'TARGET: ALL 8 TVs' : `TARGET: TV ${selectedTVs.join(', ')}`;
+      }
+
+      async function postState(patch, toastMsg = 'Synced to TVs') {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-nye-pin': activePin },
+          body: JSON.stringify(patch)
+        });
+        if (res.ok) showToast(toastMsg);
+      }
+
+      async function postTrigger(action, toastMsg) {
+        const res = await fetch('/api/trigger', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-nye-pin': activePin },
+          body: JSON.stringify({ action })
+        });
+        if (res.ok) showToast(toastMsg);
+      }
+
+      function applyStateToUI(st, onlineTVs) {
+        currentState = st;
+        if (st.karaoke) {
+          document.getElementById('inNowSinging').value = st.karaoke.nowSinging || '';
+          document.getElementById('inNowSong').value = st.karaoke.songTitle || '';
+          document.getElementById('inUpNext').value = st.karaoke.upNext || '';
+          document.getElementById('inUpNextSong').value = st.karaoke.upNextSong || '';
+        }
+        if (st.wanted) {
+          document.getElementById('inWHeadline').value = st.wanted.headline || '';
+          document.getElementById('inWMessage').value = st.wanted.message || '';
+          document.getElementById('inWSubtext').value = st.wanted.subtext || '';
+        }
+        document.getElementById('selDuration').value = String(st.slideDurationSec || 20);
+        document.getElementById('btnTogglePause').textContent = st.paused ? '▶ Resume Slides' : '⏸ Pause Slides';
+        document.getElementById('btnToggleLock').textContent = st.locked ? '🔓 Unlock Freeze' : '🔒 Freeze Lock';
+
+        if (onlineTVs) {
+          for (let i = 1; i <= 8; i++) {
+            const node = document.querySelector(`.tv-node[data-tv="${i}"]`);
+            if (node) {
+              node.classList.toggle('is-online', (onlineTVs[i] || 0) > 0);
+              const mode = st.globalOverride || (st.tvModes && st.tvModes[i]) || 'auto';
+              node.textContent = i === 3 ? `TV 3` : `TV ${i} · ${mode.slice(0, 4).toUpperCase()}`;
+            }
+          }
+        }
+      }
+
+      function initAdmin() {
+        // Populate TV launch links
+        const grid = document.getElementById('tvLinksGrid');
+        grid.innerHTML = '';
+        for (let i = 1; i <= 8; i++) {
+          const a = document.createElement('a');
+          a.className = 'tv-link';
+          a.href = `index.html?tv=${i}`;
+          a.target = '_blank';
+          a.innerHTML = `<span>TV ${i}</span><span>↗</span>`;
+          grid.appendChild(a);
+        }
+
+        // Live NZ clock with blinking colons
+        setInterval(() => {
+          const parts = new Intl.DateTimeFormat('en-NZ', {
+            timeZone: 'Pacific/Auckland',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          }).formatToParts(new Date());
+          const h = parts.find((p) => p.type === 'hour')?.value || '00';
+          const m = parts.find((p) => p.type === 'minute')?.value || '00';
+          const s = parts.find((p) => p.type === 'second')?.value || '00';
+          document.getElementById('adminClock').innerHTML = `${h}<span class="blink-colon">:</span>${m}<span class="blink-colon">:</span>${s}`;
+        }, 500);
+
+        // Floorplan TV click selection
+        document.querySelectorAll('.tv-node').forEach((node) => {
+          node.addEventListener('click', () => {
+            selectedTVs = [Number(node.dataset.tv)];
+            updateSelectionUI();
+          });
+        });
+
+        document.getElementById('btnTargetAll').addEventListener('click', () => {
+          selectedTVs = [1, 2, 3, 4, 5, 6, 7, 8];
+          updateSelectionUI();
+        });
+
+        document.querySelectorAll('[data-zone]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedTVs = btn.dataset.zone.split(',').map(Number);
+            updateSelectionUI();
+          });
+        });
+
+        document.querySelectorAll('[data-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.mode;
+            const tvModes = {};
+            selectedTVs.forEach((id) => (tvModes[id] = mode));
+            postState({ globalOverride: null, tvModes }, `Assigned ${mode.toUpperCase()} to TV ${selectedTVs.join(',')}`);
+          });
+        });
+
+        document.getElementById('btnTest10s').addEventListener('click', () => postTrigger('test10s', '10s Synced Countdown Started!'));
+        document.getElementById('btnFireworks').addEventListener('click', () => postTrigger('fireworks', 'Fireworks Wave Fired!'));
+        document.getElementById('btnMidnightNow').addEventListener('click', () => postTrigger('midnightNow', 'MIDNIGHT 2027 LAUNCHED!'));
+        document.getElementById('btnResetAuto').addEventListener('click', () => postTrigger('resetAuto', 'All 8 TVs Reset to Auto'));
+
+        document.getElementById('btnTogglePause').addEventListener('click', () => {
+          postState({ paused: !(currentState && currentState.paused) }, 'Toggled Pause');
+        });
+        document.getElementById('btnToggleLock').addEventListener('click', () => {
+          postState({ locked: !(currentState && currentState.locked) }, 'Toggled Freeze Lock');
+        });
+        document.getElementById('selDuration').addEventListener('change', (e) => {
+          postState({ slideDurationSec: Number(e.target.value) }, `Duration set to ${e.target.value}s`);
+        });
+
+        document.getElementById('btnSaveKaraoke').addEventListener('click', () => {
+          postState({
+            karaoke: {
+              nowSinging: document.getElementById('inNowSinging').value,
+              songTitle: document.getElementById('inNowSong').value,
+              upNext: document.getElementById('inUpNext').value,
+              upNextSong: document.getElementById('inUpNextSong').value
+            }
+          }, 'Karaoke Stage Updated');
+        });
+
+        document.getElementById('btnShowKaraokeAll').addEventListener('click', () => {
+          postState({
+            globalOverride: 'karaoke',
+            karaoke: {
+              nowSinging: document.getElementById('inNowSinging').value,
+              songTitle: document.getElementById('inNowSong').value,
+              upNext: document.getElementById('inUpNext').value,
+              upNextSong: document.getElementById('inUpNextSong').value
+            }
+          }, 'Karaoke Pushed to All 8 TVs');
+        });
+
+        document.getElementById('btnSaveWanted').addEventListener('click', () => {
+          postState({
+            wanted: {
+              headline: document.getElementById('inWHeadline').value,
+              message: document.getElementById('inWMessage').value,
+              subtext: document.getElementById('inWSubtext').value
+            }
+          }, 'Wanted Board Updated');
+        });
+
+        document.getElementById('btnPushWantedAll').addEventListener('click', () => {
+          postState({
+            globalOverride: 'wanted',
+            wanted: {
+              headline: document.getElementById('inWHeadline').value,
+              message: document.getElementById('inWMessage').value,
+              subtext: document.getElementById('inWSubtext').value
+            }
+          }, 'Wanted Shoutout Broadcast to All 8 TVs');
+        });
+
+        // Connect live WebSocket for presence & state updates
+        const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const ws = new WebSocket(`${wsProto}//${window.location.host}/?role=admin`);
+        ws.addEventListener('message', (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.type === 'sync') applyStateToUI(msg.state, msg.onlineTVs);
+            else if (msg.type === 'presence' || msg.type === 'heartbeat') {
+              if (currentState) applyStateToUI(currentState, msg.onlineTVs);
+            }
+          } catch (e) {}
+        });
+
+        updateSelectionUI();
+      }
+    })();
+  </script>
+</body>
+</html>
