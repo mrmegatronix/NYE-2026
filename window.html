@@ -86,21 +86,36 @@
       pointer-events: none;
     }
 
-    /* Prominent Glass Countdown Clock Board (TV 1 — Left Screen, matching _ct-WEST style) */
+    /* Progressive Countdown Clock Board (Appears on BOTH TVs from 9:00 PM, grows massive by 11:55 PM!) */
     .tv1-clock-board {
       position: absolute;
-      top: 76px;
-      left: 108px;
+      top: 88px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      transform-origin: center top;
       z-index: 12;
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       white-space: nowrap;
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), top 0.8s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .tv1-clock-board.is-visible {
       display: flex;
+    }
+
+    .tv1-clock-board.is-massive .tv1-clock-frame {
+      border: 3px solid var(--gold-bright);
+      background: rgba(24, 6, 8, 0.72);
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.9), 0 0 65px rgba(245, 197, 66, 0.58), 0 0 110px rgba(220, 38, 38, 0.42);
+      animation: massivePulse 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes massivePulse {
+      0% { box-shadow: 0 24px 72px rgba(0, 0, 0, 0.9), 0 0 48px rgba(245, 197, 66, 0.45); }
+      100% { box-shadow: 0 24px 72px rgba(0, 0, 0, 0.9), 0 0 90px rgba(255, 220, 110, 0.85), 0 0 130px rgba(220, 38, 38, 0.55); }
     }
 
     .tv1-clock-frame {
@@ -420,10 +435,6 @@
       const tv1M = document.getElementById('tv1M');
       const tv1S = document.getElementById('tv1S');
       const tv1Subpill = document.getElementById('tv1Subpill');
-
-      if (feed === 1) {
-        tv1ClockBoard.classList.add('is-visible');
-      }
 
       sceneryLayer.style.backgroundImage = `url('images/window-feed-${feed}.jpg')`;
       plaqueTitle.textContent = feed === 2
@@ -844,13 +855,37 @@
           const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
           const secs = String(totalSec % 60).padStart(2, '0');
           plaqueCountdown.innerHTML = `${hrs}<span class="blink-colon">:</span>${mins}<span class="blink-colon">:</span>${secs}`;
-          if (feed === 1) {
+          skyMidnightOverlay.classList.remove('is-visible');
+
+          // Countdown Clock appears on BOTH TVs from 9:00 PM (<= 3 hours = 10800s left) and scales up continuously!
+          if (totalSec <= 10800 && totalSec > 10) {
+            tv1ClockBoard.classList.add('is-visible');
             tv1H.textContent = hrs;
             tv1M.textContent = mins;
             tv1S.textContent = secs;
-            tv1Subpill.textContent = 'COUNTDOWN UNTIL 2027!';
+
+            if (totalSec <= 300) {
+              // 11:55 PM - 11:59:50 PM: MASSIVE COUNTDOWN MODE!
+              const final5Prog = 1 - (totalSec - 10) / 290; // 0 -> 1 over final 5 mins
+              const massiveScale = 1.72 + Math.max(0, Math.min(1, final5Prog)) * 0.24; // 1.72x -> 1.96x!
+              tv1ClockBoard.classList.add('is-massive');
+              tv1ClockBoard.style.top = '195px';
+              tv1ClockBoard.style.transform = `translateX(-50%) scale(${massiveScale.toFixed(3)})`;
+              tv1Subpill.textContent = '★ FINAL COUNTDOWN TO 2027! ★';
+            } else {
+              // 9:00 PM (10800s) -> 11:55 PM (300s): Smooth progressive growth 0.85x -> 1.45x
+              const prog = 1 - (totalSec - 300) / (10800 - 300);
+              const dynScale = 0.85 + Math.max(0, Math.min(1, prog)) * 0.60;
+              const dynTop = 82 + Math.max(0, Math.min(1, prog)) * 68;
+              tv1ClockBoard.classList.remove('is-massive');
+              tv1ClockBoard.style.top = `${Math.round(dynTop)}px`;
+              tv1ClockBoard.style.transform = `translateX(-50%) scale(${dynScale.toFixed(3)})`;
+              tv1Subpill.textContent = 'COUNTDOWN UNTIL 2027!';
+            }
+          } else {
+            // Hidden before 9:00 PM (and during the giant 10-second full-sky overlay)
+            tv1ClockBoard.classList.remove('is-visible', 'is-massive');
           }
-          skyMidnightOverlay.classList.remove('is-visible');
 
           if (totalSec <= 10 && totalSec >= 1) {
             skyTenOverlay.classList.add('is-visible');
@@ -866,24 +901,20 @@
             lastTenSec = null;
           }
         } else {
+          // MIDNIGHT 2027: MASSIVE FIREWORKS DISPLAY ACROSS BOTH TVS!
+          tv1ClockBoard.classList.remove('is-visible', 'is-massive');
           skyTenOverlay.classList.remove('is-visible');
           skyMidnightOverlay.classList.add('is-visible');
           plaqueCountdown.innerHTML = `2027!`;
-          if (feed === 1) {
-            tv1H.textContent = '00';
-            tv1M.textContent = '00';
-            tv1S.textContent = '00';
-            tv1Subpill.textContent = 'HAPPY NEW YEAR 2027!';
-          }
           if (!midnightFired) {
             midnightFired = true;
-            launchWorldSalvo(nowMs, 10);
+            launchWorldSalvo(nowMs, 18);
           }
-          // Deterministic continuous fireworks across both windows every 1.4s AFTER midnight
-          const slot = Math.floor(nowMs / 1400);
+          // Massive continuous multi-burst fireworks across 3840x1080 sky every 0.75s after midnight!
+          const slot = Math.floor(nowMs / 750);
           if (slot !== lastAutoFwSlot) {
             lastAutoFwSlot = slot;
-            launchWorldSalvo(slot * 1400, 2);
+            launchWorldSalvo(slot * 750, 4);
           }
         }
 

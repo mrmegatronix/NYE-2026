@@ -190,6 +190,13 @@ app.post('/api/trigger', verifyPin, (req, res) => {
     broadcastSync();
     return res.json({ ok: true, testTargetEpochMs: state.testTargetEpochMs });
   }
+  if (action === 'test1155') {
+    state.globalOverride = null;
+    state.testTargetEpochMs = Date.now() + 295000;
+    saveState();
+    broadcastSync();
+    return res.json({ ok: true, testTargetEpochMs: state.testTargetEpochMs });
+  }
   if (action === 'midnightNow') {
     state.testTargetEpochMs = null;
     state.globalOverride = 'midnight';

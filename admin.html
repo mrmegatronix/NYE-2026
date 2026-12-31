@@ -396,6 +396,7 @@
           <div class="card-title">Live Show Triggers (All 8 TVs Synced)</div>
           <div class="btn-row">
             <button class="btn btn-red" id="btnTest10s">⚡ Test 10s Countdown</button>
+            <button class="btn btn-red" id="btnTest1155">🔥 Test 11:55 PM Massive</button>
             <button class="btn btn-gold" id="btnFireworks">🎆 Fireworks Wave</button>
             <button class="btn btn-red" id="btnMidnightNow">🥂 Midnight 2027 Now</button>
             <button class="btn btn-cyan" id="btnResetAuto">↺ Reset All Auto</button>
@@ -636,6 +637,7 @@
         });
 
         document.getElementById('btnTest10s').addEventListener('click', () => postTrigger('test10s', '10s Synced Countdown Started!'));
+        document.getElementById('btnTest1155').addEventListener('click', () => postTrigger('test1155', '11:55 PM Massive Countdown Mode Active!'));
         document.querySelectorAll('[data-sky]').forEach((btn) => {
           btn.addEventListener('click', () => {
             postState({ skyMode: btn.dataset.sky }, `Sky Phase -> ${btn.dataset.sky.toUpperCase()}`);
