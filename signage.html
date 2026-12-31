@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
+  <title>NYE 2026 | Coasters Tavern Western Karaoke Countdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Montserrat:wght@700;800;900&family=Oswald:wght@700&family=Rye&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/nye.css">
+</head>
+<body>
+  <div id="stage-wrapper">
+    <div id="stage">
+      <canvas id="bgCanvas" width="1920" height="1080"></canvas>
+      <div class="saloon-frame"></div>
+
+      <!-- Top HUD -->
+      <header class="top-bar">
+        <div class="brand-cluster">
+          <img class="brand-logo" src="images/logo.png" alt="Coasters Tavern">
+          <div class="brand-titles">
+            <div class="brand-main">COASTERS TAVERN</div>
+            <div class="brand-sub">WESTERN KARAOKE N.Y.E. PARTY • 1 DANIELS RD, REDWOOD</div>
+          </div>
+        </div>
+        <div class="top-right-cluster">
+          <div class="status-pill" id="tvBadge">TV 1 • SYNCED</div>
+          <div class="live-clock" id="liveClock">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
+        </div>
+      </header>
+
+      <!-- Main 5-Scene Viewport -->
+      <main class="scenes-viewport">
+        <!-- SCENE 0: WESTERN NYE COUNTDOWN -->
+        <section class="scene is-active" data-scene="countdown">
+          <div class="marquee-box">
+            <div class="marquee-bulbs"></div>
+            <div class="scene-eyebrow">★ SADDLE UP FOR MIDNIGHT ★</div>
+            <h1 class="western-hero-title">COUNTDOWN TO 2027</h1>
+            <div class="countdown-digits">
+              <div class="cd-unit">
+                <div class="cd-num" id="cdHours">00</div>
+                <div class="cd-label">HOURS</div>
+              </div>
+              <div class="cd-sep"><span class="blink-colon">:</span></div>
+              <div class="cd-unit">
+                <div class="cd-num" id="cdMins">00</div>
+                <div class="cd-label">MINUTES</div>
+              </div>
+              <div class="cd-sep"><span class="blink-colon">:</span></div>
+              <div class="cd-unit">
+                <div class="cd-num" id="cdSecs">00</div>
+                <div class="cd-label">SECONDS</div>
+              </div>
+            </div>
+            <div class="countdown-subbar">
+              <span>🤠 WESTERN THEMED KARAOKE FROM 8PM</span>
+              <span>•</span>
+              <span>🍻 OPEN LATE TONIGHT</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 1: WESTERN KARAOKE STAGE -->
+        <section class="scene" data-scene="karaoke">
+          <div class="karaoke-grid">
+            <div class="karaoke-emblem-card">
+              <svg class="neon-hat-svg" viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 146C58 176 112 186 160 186C208 186 262 176 298 146C282 136 254 132 232 134L214 62C208 38 184 30 160 44C136 30 112 38 106 62L88 134C66 132 38 136 22 146Z" stroke="#FFE89E" stroke-width="7" stroke-linejoin="round" fill="rgba(185,28,28,0.28)"/>
+                <path d="M90 124C128 136 192 136 230 124" stroke="#FF8C1A" stroke-width="8" stroke-linecap="round"/>
+                <polygon points="160,68 168,90 192,90 172,104 180,126 160,112 140,126 148,104 128,90 152,90" fill="#F5C542" stroke="#FFE89E" stroke-width="3"/>
+              </svg>
+              <div class="eq-bars" id="eqBars"></div>
+              <div class="karaoke-time-pill">🎤 KARAOKE FROM 8PM</div>
+            </div>
+            <div class="karaoke-right">
+              <div class="karaoke-heading">WESTERN KARAOKE STAGE</div>
+              <div class="stage-card now-card">
+                <div class="stage-tag">★ NOW ON STAGE ★</div>
+                <div class="stage-singer" id="kNowSinging">OPEN MIC — SIGN UP NOW!</div>
+                <div class="stage-song" id="kNowSong">WESTERN KARAOKE PARTY FROM 8PM</div>
+              </div>
+              <div class="stage-card">
+                <div class="stage-tag">🤠 UP NEXT</div>
+                <div class="stage-singer" id="kUpNext">COASTERS OUTLAWS</div>
+                <div class="stage-song" id="kUpNextSong">COUNTRY ROADS • FRIENDS IN LOW PLACES</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 2: WANTED SHOUTOUT POSTER -->
+        <section class="scene" data-scene="wanted">
+          <div class="wanted-poster">
+            <div class="wanted-stamp">★ WANTED ★</div>
+            <div class="wanted-rule"></div>
+            <div class="wanted-headline" id="wHeadline">WESTERN N.Y.E. KARAOKE PARTY</div>
+            <div class="wanted-message" id="wMessage">BEST DRESSED COWBOY &amp; COWGIRL PRIZES!</div>
+            <div class="wanted-rule"></div>
+            <div class="wanted-subtext" id="wSubtext">KARAOKE FROM 8PM • COUNTDOWN TO 2027 • COASTERS TAVERN REDWOOD</div>
+          </div>
+        </section>
+
+        <!-- SCENE 3: MIDNIGHT CANYON AMBIENT -->
+        <section class="scene" data-scene="ambient">
+          <div class="ambient-center">
+            <img class="ambient-logo" src="images/logo.png" alt="Coasters Tavern">
+            <div class="ambient-title">COASTERS SALOON</div>
+            <div class="ambient-sub">★ NEW YEAR'S EVE 2026 → 2027 ★</div>
+            <div class="ambient-mini-cd" id="ambientCountdown">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
+          </div>
+        </section>
+
+        <!-- SCENE 4: MIDNIGHT 2027 CELEBRATION -->
+        <section class="scene" data-scene="midnight">
+          <div class="midnight-wrap">
+            <div class="midnight-banner">★ HAPPY NEW YEAR ★</div>
+            <div class="midnight-year">2027</div>
+            <div class="midnight-sub">🤠 YEEHAW FROM COASTERS TAVERN REDWOOD! 🥂</div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 10-Second Synchronized Full-Screen Takeover -->
+      <div id="tenSecOverlay">
+        <div class="ten-sec-label">★ COUNTDOWN TO 2027 ★</div>
+        <div class="ten-sec-num" id="tenSecNum">10</div>
+      </div>
+
+      <!-- Fireworks & Gold Confetti Canvas -->
+      <canvas id="fxCanvas" width="1920" height="1080"></canvas>
+
+      <!-- 32px Progress / Timer Bar -->
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+        <div class="progress-meta">
+          <span id="progressSceneName">SCENE: COUNTDOWN</span>
+          <span id="progressRightMeta">AUTO • 20s • [SPACE] PAUSE • [0] LOCK • [A] ADMIN</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/nye-tv.js"></script>
+</body>
+</html>
