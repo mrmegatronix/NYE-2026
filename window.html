@@ -86,6 +86,59 @@
       pointer-events: none;
     }
 
+    /* Prominent Western Saloon Glass Clock (TV 1 — Left Screen) */
+    .tv1-clock-board {
+      position: absolute;
+      top: 78px;
+      left: 112px;
+      z-index: 12;
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 18px 34px 20px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(20, 10, 8, 0.72) 0%, rgba(10, 5, 6, 0.56) 100%);
+      border: 2.5px solid rgba(245, 197, 66, 0.72);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75), 0 0 32px rgba(245, 197, 66, 0.24);
+      white-space: nowrap;
+    }
+
+    .tv1-clock-board.is-visible {
+      display: flex;
+    }
+
+    .tv1-clock-label {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .tv1-clock-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 86px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 3px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9), 0 0 28px rgba(245, 197, 66, 0.55);
+      white-space: nowrap;
+    }
+
+    .tv1-clock-date {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: rgba(255, 232, 158, 0.9);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
     /* Tasteful Bottom Sill Wooden Plaque with Blinking-Colon Countdown */
     .sill-plaque {
       position: absolute;
@@ -270,6 +323,13 @@
       <!-- Optional Sky Shoutout Pill -->
       <div class="sky-shoutout" id="skyShoutout"></div>
 
+      <!-- Prominent Western Saloon Clock on TV 1 (Left Screen) -->
+      <div class="tv1-clock-board" id="tv1ClockBoard">
+        <div class="tv1-clock-label">★ COASTERS SALOON TIME ★</div>
+        <div class="tv1-clock-time" id="tv1ClockTime">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
+        <div class="tv1-clock-date" id="tv1ClockDate">THURSDAY 31 DECEMBER 2026</div>
+      </div>
+
       <!-- Tasteful Bottom Sill Wooden Plaque with Blinking-Colon Countdown -->
       <div class="sill-plaque">
         <img class="plaque-logo" src="images/logo.png" alt="Coasters Tavern">
@@ -309,6 +369,13 @@
       const skyTenNum = document.getElementById('skyTenNum');
       const skyMidnightOverlay = document.getElementById('skyMidnightOverlay');
       const skyShoutout = document.getElementById('skyShoutout');
+      const tv1ClockBoard = document.getElementById('tv1ClockBoard');
+      const tv1ClockTime = document.getElementById('tv1ClockTime');
+      const tv1ClockDate = document.getElementById('tv1ClockDate');
+
+      if (feed === 1) {
+        tv1ClockBoard.classList.add('is-visible');
+      }
 
       sceneryLayer.style.backgroundImage = `url('images/window-feed-${feed}.jpg')`;
       plaqueTitle.textContent = feed === 2
@@ -714,10 +781,21 @@
         const phase = applyDynamicSky(hourFloat);
 
         // Update clocks (with blinking colons!)
-        plaqueClock.innerHTML =
+        const clockHTML =
           `${String(h).padStart(2, '0')}<span class="blink-colon">:</span>` +
           `${String(m).padStart(2, '0')}<span class="blink-colon">:</span>` +
           `${String(s).padStart(2, '0')}`;
+        plaqueClock.innerHTML = clockHTML;
+        if (feed === 1) {
+          tv1ClockTime.innerHTML = clockHTML;
+          tv1ClockDate.textContent = new Intl.DateTimeFormat('en-NZ', {
+            timeZone: 'Pacific/Auckland',
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          }).format(new Date(nowMs)).toUpperCase();
+        }
 
         const targetMs = testTargetEpochMs || REAL_NYE_TARGET_MS;
         const diffMs = targetMs - nowMs;
