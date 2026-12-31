@@ -45,30 +45,33 @@
       transform: translate(-50%, -50%) scale(1);
     }
 
-    /* Living Illustrated Western Landscape Backdrop (zoomed to minimize outer wood surround) */
+    /* Photorealistic 8K Cabin Window Backdrop (zoomed 1.16x for minimal timber surround) */
     .scenery-layer {
       position: absolute;
       inset: 0;
       background-size: 100% 100%;
       background-position: center center;
-      transform: scale(1.18);
+      transform: scale(1.16);
       transform-origin: center center;
       transition: filter 2.5s ease;
       z-index: 1;
     }
 
-    /* Dynamic Real-Time Sky Wash (blends seamlessly over the open sky) */
+    /* Dynamic Real-Time Sky Atmospheric Wash — clipped STRICTLY inside window glass */
     #skyTint {
       position: absolute;
-      inset: 0;
+      left: 124px;
+      right: 124px;
+      top: 42px;
+      bottom: 64px;
       z-index: 2;
       pointer-events: none;
       mix-blend-mode: screen;
-      opacity: 0.42;
+      opacity: 0.32;
       transition: background 2s ease, opacity 2s ease;
     }
 
-    /* 3840x1080 Continuous World Canvas (Window 1 = 0..1920, Window 2 = 1920..3840) */
+    /* 3840x1080 Continuous World Canvas — strictly clipped INSIDE the window glass frame */
     #outdoorCanvas {
       position: absolute;
       inset: 0;
@@ -78,12 +81,15 @@
       pointer-events: none;
     }
 
-    /* Subtle Window Glass Reflection Sheen */
+    /* Subtle Window Glass Reflection Sheen — strictly inside window glass */
     .glass-sheen {
       position: absolute;
-      inset: 0;
+      left: 124px;
+      right: 124px;
+      top: 42px;
+      bottom: 64px;
       background:
-        linear-gradient(128deg, rgba(255, 240, 210, 0.045) 0%, transparent 26%, rgba(255, 220, 170, 0.025) 48%, transparent 62%);
+        linear-gradient(128deg, rgba(255, 240, 210, 0.035) 0%, transparent 28%, rgba(255, 220, 170, 0.02) 50%, transparent 64%);
       z-index: 5;
       pointer-events: none;
     }
@@ -104,21 +110,7 @@
       transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), top 0.8s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .tv1-clock-board.is-visible {
-      display: flex;
-    }
-
-    .tv1-clock-board.is-massive .tv1-clock-frame {
-      border: 3px solid var(--gold-bright);
-      background: rgba(24, 6, 8, 0.72);
-      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.9), 0 0 65px rgba(245, 197, 66, 0.58), 0 0 110px rgba(220, 38, 38, 0.42);
-      animation: massivePulse 1s ease-in-out infinite alternate;
-    }
-
-    @keyframes massivePulse {
-      0% { box-shadow: 0 24px 72px rgba(0, 0, 0, 0.9), 0 0 48px rgba(245, 197, 66, 0.45); }
-      100% { box-shadow: 0 24px 72px rgba(0, 0, 0, 0.9), 0 0 90px rgba(255, 220, 110, 0.85), 0 0 130px rgba(220, 38, 38, 0.55); }
-    }
+    .tv1-clock-board.is-visible { display: flex; }
 
     .tv1-clock-frame {
       display: flex;
@@ -126,10 +118,22 @@
       gap: 14px;
       padding: 14px 22px;
       border-radius: 20px;
-      background: rgba(15, 10, 14, 0.48);
-      border: 2px solid rgba(255, 232, 158, 0.55);
+      background: rgba(15, 10, 14, 0.52);
+      border: 2px solid rgba(255, 232, 158, 0.58);
       backdrop-filter: blur(10px);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), 0 0 32px rgba(245, 197, 66, 0.2);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), 0 0 32px rgba(245, 197, 66, 0.22);
+    }
+
+    .tv1-clock-board.is-massive .tv1-clock-frame {
+      border: 3px solid var(--gold-bright);
+      background: rgba(24, 6, 8, 0.76);
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.9), 0 0 65px rgba(245, 197, 66, 0.58), 0 0 110px rgba(220, 38, 38, 0.42);
+      animation: massivePulse 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes massivePulse {
+      0% { box-shadow: 0 24px 72px rgba(0, 0, 0, 0.9), 0 0 48px rgba(245, 197, 66, 0.45); }
+      100% { box-shadow: 0 24px 72px rgba(0, 0, 0, 0.9), 0 0 90px rgba(255, 220, 110, 0.85), 0 0 130px rgba(220, 38, 38, 0.55); }
     }
 
     .tv1-unit {
@@ -177,7 +181,7 @@
     .tv1-subpill {
       padding: 7px 28px;
       border-radius: 999px;
-      background: rgba(18, 10, 8, 0.72);
+      background: rgba(18, 10, 8, 0.76);
       border: 1.5px solid rgba(245, 197, 66, 0.65);
       font-size: 18px;
       font-weight: 900;
@@ -188,7 +192,7 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
     }
 
-    /* Slim Carved Wooden Saloon Plaque tucked neatly on the bottom wood window sill */
+    /* Slim Carved Wooden Saloon Plaque tucked neatly onto the bottom timber sill */
     .sill-plaque {
       position: absolute;
       bottom: 8px;
@@ -206,67 +210,19 @@
       white-space: nowrap;
     }
 
-    .plaque-logo {
-      height: 30px;
-      width: auto;
-      filter: drop-shadow(0 2px 8px rgba(245, 197, 66, 0.45));
-    }
+    .plaque-logo { height: 30px; width: auto; filter: drop-shadow(0 2px 8px rgba(245, 197, 66, 0.45)); }
+    .plaque-title { font-family: 'Rye', serif; font-size: 18px; letter-spacing: 2.5px; color: var(--gold-bright); white-space: nowrap; }
+    .plaque-divider { width: 2px; height: 24px; background: rgba(245, 197, 66, 0.4); }
+    .plaque-cd-wrap { display: flex; align-items: baseline; gap: 10px; }
+    .plaque-cd-label { font-size: 12px; font-weight: 800; letter-spacing: 2.5px; color: rgba(255, 232, 158, 0.8); text-transform: uppercase; white-space: nowrap; }
+    .plaque-cd { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 800; letter-spacing: 2px; color: #ffffff; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-    .plaque-title {
-      font-family: 'Rye', serif;
-      font-size: 18px;
-      letter-spacing: 2.5px;
-      color: var(--gold-bright);
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-      white-space: nowrap;
-    }
+    .blink-colon { display: inline-block; animation: colonBlink 1s steps(1, end) infinite; }
+    @keyframes colonBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.14; } }
 
-    .plaque-divider {
-      width: 2px;
-      height: 24px;
-      background: rgba(245, 197, 66, 0.4);
-    }
-
-    .plaque-cd-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-    }
-
-    .plaque-cd-label {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 2.5px;
-      color: rgba(255, 232, 158, 0.8);
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .plaque-cd {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 14px rgba(245, 197, 66, 0.55);
-      white-space: nowrap;
-    }
-
-    .blink-colon {
-      display: inline-block;
-      animation: colonBlink 1s steps(1, end) infinite;
-    }
-
-    @keyframes colonBlink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0.14; }
-    }
-
-    /* Optional Live Shoutout Banner floating gently in upper sky */
     .sky-shoutout {
       position: absolute;
-      top: 56px;
+      top: 58px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 12;
@@ -274,7 +230,7 @@
       border-radius: 999px;
       background: rgba(24, 10, 6, 0.82);
       border: 2px solid var(--gold);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78), 0 0 28px rgba(245, 197, 66, 0.3);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
       font-family: 'Rye', serif;
       font-size: 28px;
       letter-spacing: 3px;
@@ -283,43 +239,42 @@
       opacity: 0;
       transition: opacity 0.5s ease;
     }
-
     .sky-shoutout.is-visible { opacity: 1; }
 
     /* Sky-Illuminated 10-Second Countdown & Midnight 2027 Overlay */
     .sky-countdown-overlay {
       position: absolute;
-      inset: 0;
+      left: 124px;
+      right: 124px;
+      top: 42px;
+      bottom: 64px;
       z-index: 4;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding-bottom: 160px;
+      padding-bottom: 120px;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.35s ease;
+      overflow: hidden;
     }
-
     .sky-countdown-overlay.is-visible { opacity: 1; }
 
     .sky-ten-num {
       font-family: 'Oswald', sans-serif;
-      font-size: 380px;
+      font-size: 360px;
       font-weight: 700;
       line-height: 0.9;
       color: #fff6d6;
-      text-shadow:
-        0 0 40px rgba(245, 197, 66, 0.95),
-        0 0 110px rgba(255, 110, 30, 0.85),
-        0 12px 32px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 0 40px rgba(245, 197, 66, 0.95), 0 0 110px rgba(255, 110, 30, 0.85), 0 12px 32px rgba(0, 0, 0, 0.85);
       white-space: nowrap;
       animation: popSky 0.95s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .sky-midnight-title {
       font-family: 'Rye', serif;
-      font-size: 98px;
+      font-size: 92px;
       letter-spacing: 8px;
       color: var(--gold-bright);
       text-shadow: 0 6px 0 #5c190c, 0 0 48px rgba(255, 220, 120, 0.95);
@@ -328,7 +283,7 @@
 
     .sky-midnight-year {
       font-family: 'Oswald', sans-serif;
-      font-size: 240px;
+      font-size: 230px;
       font-weight: 700;
       line-height: 0.95;
       letter-spacing: 16px;
@@ -348,16 +303,10 @@
 <body>
   <div id="stage-wrapper">
     <div id="stage">
-      <!-- Illustrated Western Landscape Backdrop -->
       <div class="scenery-layer" id="sceneryLayer"></div>
-
-      <!-- Real-Time Sky Atmospheric Wash -->
       <div id="skyTint"></div>
-
-      <!-- 3840x1080 Continuous Dual-Window World Canvas -->
       <canvas id="outdoorCanvas" width="1920" height="1080"></canvas>
 
-      <!-- Sky-Illuminated 10s Countdown / Midnight 2027 -->
       <div class="sky-countdown-overlay" id="skyTenOverlay">
         <div class="sky-ten-num" id="skyTenNum">10</div>
       </div>
@@ -366,13 +315,10 @@
         <div class="sky-midnight-year">2027</div>
       </div>
 
-      <!-- Subtle Window Glass Reflection -->
       <div class="glass-sheen"></div>
-
-      <!-- Optional Sky Shoutout Pill -->
       <div class="sky-shoutout" id="skyShoutout"></div>
 
-      <!-- Prominent Frosted-Glass Countdown Clock on TV 1 (Left Screen) -->
+      <!-- Progressive Countdown Clock Board (appears on BOTH TVs from 9:00 PM, massive at 11:55 PM) -->
       <div class="tv1-clock-board" id="tv1ClockBoard">
         <div class="tv1-clock-frame">
           <div class="tv1-unit">
@@ -393,7 +339,6 @@
         <div class="tv1-subpill" id="tv1Subpill">COUNTDOWN UNTIL 2027!</div>
       </div>
 
-      <!-- Tasteful Bottom Sill Wooden Plaque with Blinking-Colon Countdown -->
       <div class="sill-plaque">
         <img class="plaque-logo" src="images/logo.png" alt="Coasters Tavern">
         <div class="plaque-title" id="plaqueTitle">COASTERS SALOON • NYE 2026</div>
@@ -403,7 +348,7 @@
           <span class="plaque-cd" id="plaqueCountdown">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</span>
         </div>
         <div class="plaque-divider"></div>
-        <div class="plaque-cd" id="plaqueClock" style="font-size:26px;color:var(--gold-bright);">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
+        <div class="plaque-cd" id="plaqueClock" style="font-size:22px;color:var(--gold-bright);">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
       </div>
     </div>
   </div>
@@ -414,11 +359,14 @@
       const feed = params.get('feed') === '2' ? 2 : 1;
       const REAL_NYE_TARGET_MS = Date.parse('2027-01-01T00:00:00+13:00');
 
-      // Continuous 3840x1080 Virtual World spanning Window 1 (0..1920) -> Window 2 (1920..3840)
+      // Continuous 3840x1080 Virtual World spanning TV 1 (0..1920) -> TV 2 (1920..3840)
       const WORLD_W = 3840;
       const VIEW_W = 1920;
       const VIEW_H = 1080;
       const CAM_X = feed === 2 ? 1920 : 0;
+
+      // Exact inner window glass bounds (for 1.16x zoomed 8K log cabin window photos — ZERO bleed over wood surrounds!)
+      const GLASS = { x: 132, y: 46, w: VIEW_W - 264, h: VIEW_H - 114 };
 
       const stage = document.getElementById('stage');
       const sceneryLayer = document.getElementById('sceneryLayer');
@@ -455,11 +403,10 @@
       let serverOffsetMs = 0;
       let testTargetEpochMs = null;
       let forceMidnight = false;
-      let skyMode = 'realtime'; // realtime | sunset | twilight | night
+      let skyMode = 'realtime';
       let lastTenSec = null;
       let midnightFired = false;
 
-      // Deterministic PRNG so BOTH Window 1 & Window 2 generate IDENTICAL world objects
       function mulberry32(seed) {
         return function () {
           let t = (seed += 0x6d2b79f5);
@@ -470,16 +417,14 @@
       }
       const rand = mulberry32(20261231);
 
-      // Keyboard shortcuts: F = test fireworks, A = admin, R = remote, 1/2 = feed
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'f' || e.key === 'F') launchWorldSalvo(Date.now() + serverOffsetMs, 6);
+        if (e.key === 'f' || e.key === 'F') launchWorldSalvo(Date.now() + serverOffsetMs, 8);
         else if (e.key === 'a' || e.key === 'A') window.open('admin.html', '_blank');
         else if (e.key === 'r' || e.key === 'R') window.open('remote.html', '_blank');
         else if (e.key === '1') window.location.search = '?feed=1';
         else if (e.key === '2') window.location.search = '?feed=2';
       });
 
-      // WebSocket sync to NYE-2026 server
       function connectWS() {
         if (window.location.protocol === 'file:' || window.location.hostname.endsWith('github.io')) return;
         const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -517,7 +462,7 @@
             } else if (msg.type === 'heartbeat' && msg.serverTime) {
               serverOffsetMs = msg.serverTime - Date.now();
             } else if (msg.type === 'fireworks') {
-              launchWorldSalvo(msg.serverTime || (Date.now() + serverOffsetMs), 7);
+              launchWorldSalvo(msg.serverTime || (Date.now() + serverOffsetMs), 8);
             }
           } catch (e) {}
         });
@@ -526,174 +471,87 @@
       }
       connectWS();
 
-      // ================= DETERMINISTIC 3840x1080 WORLD OBJECTS =================
-      // 1. Stars across full 3840px sky
-      const worldStars = Array.from({ length: 220 }, () => ({
+      // ================= PHOTOREALISTIC ATMOSPHERE OBJECTS (3840x1080) =================
+      const worldStars = Array.from({ length: 190 }, () => ({
         x: rand() * WORLD_W,
-        y: 64 + rand() * 380,
-        r: 0.9 + rand() * 2.2,
+        y: 64 + rand() * 360,
+        r: 0.7 + rand() * 1.6,
         phase: rand() * Math.PI * 2,
-        speed: 1.4 + rand() * 2.6
+        speed: 1.5 + rand() * 2.5
       }));
 
-      // 2. Volumetric layered desert clouds drifting seamlessly Window 1 -> Window 2
-      const worldClouds = Array.from({ length: 14 }, (_, i) => ({
-        x0: (i / 14) * WORLD_W + rand() * 200,
-        y: 110 + rand() * 250,
-        w: 280 + rand() * 360,
-        h: 48 + rand() * 58,
-        speed: 18 + rand() * 26, // px per second moving left -> right across TV1 -> TV2
-        opacity: 0.14 + rand() * 0.16
+      const worldClouds = Array.from({ length: 10 }, (_, i) => ({
+        x0: (i / 10) * WORLD_W + rand() * 240,
+        y: 120 + rand() * 220,
+        w: 360 + rand() * 440,
+        h: 58 + rand() * 72,
+        speed: 14 + rand() * 18,
+        opacity: 0.08 + rand() * 0.09
       }));
 
-      // 3. Desert hawks / night birds soaring gracefully Window 1 -> Window 2
-      const worldBirds = Array.from({ length: 5 }, (_, i) => ({
-        x0: i * 760 + rand() * 300,
-        yBase: 170 + rand() * 210,
-        speed: 62 + rand() * 34,
-        wingSpeed: 4.5 + rand() * 2.5,
-        scale: 0.7 + rand() * 0.55,
-        amp: 16 + rand() * 22
+      const worldDustWisps = Array.from({ length: 16 }, (_, i) => ({
+        x0: (i / 16) * WORLD_W + rand() * 160,
+        y: 640 + rand() * 280,
+        w: 220 + rand() * 340,
+        speed: 75 + rand() * 65,
+        alpha: 0.03 + rand() * 0.045
       }));
 
-      // 4. Rolling desert tumbleweeds crossing dusty frontier road Window 1 -> Window 2
-      const worldTumbleweeds = Array.from({ length: 3 }, (_, i) => ({
-        x0: i * 1280 + rand() * 400,
-        yBase: 825 + rand() * 45,
-        speed: 88 + rand() * 38,
-        radius: 18 + rand() * 12,
-        bounceSpeed: 3.4 + rand() * 1.4
-      }));
-
-      // 5. Wind-swept glowing fireflies & campfire embers crossing Window 1 -> Window 2
-      const worldEmbers = Array.from({ length: 95 }, () => ({
+      const worldEmbers = Array.from({ length: 65 }, () => ({
         x0: rand() * WORLD_W,
-        y0: 460 + rand() * 560,
-        vx: 26 + rand() * 44, // steady desert breeze Window 1 -> Window 2
-        vy: -(18 + rand() * 42),
-        r: 1.5 + rand() * 2.8,
+        y0: 520 + rand() * 460,
+        vx: 22 + rand() * 36,
+        vy: -(16 + rand() * 36),
+        r: 1.2 + rand() * 2.2,
         phase: rand() * Math.PI * 2
       }));
 
-      // 5b. Longhorn Cattle Herd grazing & ambling across open plains (TV1 -> TV2)
-      const worldCattle = Array.from({ length: 8 }, (_, i) => ({
-        x0: 220 + i * 210 + rand() * 140,
-        y: 705 + (i % 3) * 20 + rand() * 12,
-        speed: 7 + rand() * 6,
-        scale: 0.72 + (i % 3) * 0.14,
-        phase: rand() * Math.PI * 2
-      }));
-
-      // 5c. Random Cowboys riding past on galloping horses (varied intervals, directions & lanes)
-      const worldCowboys = [
-        { cycleSec: 34, offsetSec: 3, y: 765, speed: 155, dir: 1, scale: 0.92 },
-        { cycleSec: 47, offsetSec: 18, y: 830, speed: 195, dir: -1, scale: 1.12 },
-        { cycleSec: 59, offsetSec: 37, y: 735, speed: 135, dir: 1, scale: 0.78 },
-        { cycleSec: 71, offsetSec: 52, y: 805, speed: 175, dir: -1, scale: 1.0 }
-      ];
-
-      // 5d. Foreground Desert Lizards darting across rocks & wooden window sill (Both TV 1 & TV 2)
-      const desertLizards = [
-        { x0: 260, y: 955, range: 420, cycleSec: 14, offset: 1.5, scale: 1.0 },
-        { x0: 980, y: 982, range: 360, cycleSec: 18, offset: 7.2, scale: 0.85 },
-        { x0: 1520, y: 965, range: 280, cycleSec: 16, offset: 11.4, scale: 0.9 }
-      ];
-
-      // 5e. Wind-blown desert dust streaks & glowing fireflies across full 3840px world (TV 1 -> TV 2)
-      const worldDustWisps = Array.from({ length: 24 }, (_, i) => ({
-        x0: (i / 24) * WORLD_W + rand() * 140,
-        y: 660 + rand() * 310,
-        w: 160 + rand() * 260,
-        speed: 95 + rand() * 85,
-        alpha: 0.04 + rand() * 0.06
-      }));
-
-      const worldFireflies = Array.from({ length: 42 }, () => ({
-        x0: rand() * WORLD_W,
-        y0: 560 + rand() * 410,
-        vx: 16 + rand() * 24,
-        phase: rand() * Math.PI * 2,
-        ampY: 14 + rand() * 26,
-        blinkSpeed: 2.2 + rand() * 3.0
-      }));
-
-      // 5f. Soft floating cabin interior dust motes (inside the glass)
-      const cabinMotes = Array.from({ length: 34 }, () => ({
-        x: rand() * VIEW_W,
-        y: rand() * VIEW_H,
-        r: 1.0 + rand() * 2.2,
-        vx: (rand() - 0.5) * 6,
-        vy: -(3 + rand() * 7),
-        phase: rand() * Math.PI * 2
-      }));
-
-      // 5g. Edison string light bulb positions aligned to photorealistic TV 2 porch eaves
-      const edisonBulbs = [
-        { x: 278, y: 245 }, { x: 360, y: 206 }, { x: 506, y: 232 },
-        { x: 676, y: 230 }, { x: 850, y: 188 }, { x: 1084, y: 190 },
-        { x: 1254, y: 228 }, { x: 1410, y: 234 }, { x: 1556, y: 205 },
-        { x: 1636, y: 245 }
-      ];
-
-      // 5h. Extra desert Saguaro cacti across both cabin window landscapes
-      const extraCacti = feed === 1
-        ? [
-            { x: 315, y: 845, scale: 1.15, leftArm: 0.42, rightArm: 0.58 },
-            { x: 475, y: 740, scale: 0.68, leftArm: 0.55, rightArm: 0.35 },
-            { x: 640, y: 795, scale: 0.85, leftArm: 0.38, rightArm: 0.62 },
-            { x: 965, y: 715, scale: 0.58, leftArm: 0.60, rightArm: 0.44 },
-            { x: 1125, y: 770, scale: 0.78, leftArm: 0.48, rightArm: 0.34 },
-            { x: 1575, y: 830, scale: 1.08, leftArm: 0.56, rightArm: 0.40 }
-          ]
-        : [
-            { x: 335, y: 725, scale: 0.74, leftArm: 0.45, rightArm: 0.60 },
-            { x: 760, y: 675, scale: 0.52, leftArm: 0.58, rightArm: 0.38 },
-            { x: 1015, y: 660, scale: 0.46, leftArm: 0.40, rightArm: 0.54 },
-            { x: 1365, y: 690, scale: 0.62, leftArm: 0.52, rightArm: 0.36 },
-            { x: 1595, y: 735, scale: 0.82, leftArm: 0.38, rightArm: 0.56 }
-          ];
-
-      // 6. Synchronized World Fireworks launching straight out of the Saguaro Cacti tips (ONLY at/after midnight or manual trigger!)
+      // Real photographed cactus positions (scaled 1.16x) for midnight firework launches!
       const WORLD_CACTUS_TIPS = [
-        // TV 1 cacti tips (worldX 0..1920)
-        { x: 315, y: 709 }, { x: 475, y: 660 }, { x: 640, y: 695 },
-        { x: 785, y: 585 }, { x: 965, y: 646 }, { x: 1125, y: 678 },
-        { x: 1410, y: 585 }, { x: 1575, y: 702 },
-        // TV 2 cacti tips (worldX 1920..3840)
-        { x: 1920 + 335, y: 638 }, { x: 1920 + 585, y: 550 }, { x: 1920 + 760, y: 614 },
-        { x: 1920 + 1015, y: 606 }, { x: 1920 + 1365, y: 617 }, { x: 1920 + 1595, y: 638 }
+        // TV 1 real photographed cacti tips
+        { x: 760, y: 580 }, { x: 1480, y: 580 }, { x: 520, y: 630 }, { x: 1120, y: 620 },
+        // TV 2 real photographed cacti tips
+        { x: 1920 + 520, y: 545 }, { x: 1920 + 1615, y: 590 }, { x: 1920 + 960, y: 620 }, { x: 1920 + 1265, y: 740 }
       ];
+
+      // Real photographed Edison bulbs on TV 2 (scaled 1.16x around center 960,540)
+      const edisonBulbs = [
+        { x: 266, y: 152 }, { x: 435, y: 184 }, { x: 632, y: 180 },
+        { x: 834, y: 132 }, { x: 1105, y: 134 }, { x: 1302, y: 178 },
+        { x: 1482, y: 185 }, { x: 1652, y: 152 }
+      ];
+
+      // Real photographed brass lanterns & stone campfire on TV 2 (scaled 1.16x around 960,540)
+      const tv2Lights = [
+        { x: 415, y: 790, r: 190, speed: 6.2 },  // Left brass oil lantern
+        { x: 1268, y: 785, r: 260, speed: 11.4 }, // Stone-ring campfire pit
+        { x: 1552, y: 790, r: 190, speed: 5.8 }   // Right brass oil lantern
+      ];
+
       const worldFireworks = [];
       const FW_PALETTE = ['#ffe89e', '#f5c542', '#ff9b26', '#ff4757', '#fff5d6', '#38bdf8'];
+      let lastAutoFwSlot = -1;
 
       function launchWorldSalvo(baseTimeMs, count = 6) {
         const sRand = mulberry32(Math.floor(baseTimeMs / 100) & 0xffffffff);
         for (let i = 0; i < count; i++) {
-          const startMs = baseTimeMs + i * 280;
+          const startMs = baseTimeMs + i * 260;
           const tip = WORLD_CACTUS_TIPS[Math.floor(sRand() * WORLD_CACTUS_TIPS.length)];
           const launchX = tip.x;
           const launchY = tip.y;
-          const burstX = tip.x + (sRand() - 0.5) * 160;
-          const burstY = 95 + sRand() * 250;
+          const burstX = tip.x + (sRand() - 0.5) * 180;
+          const burstY = 105 + sRand() * 240;
           const color = FW_PALETTE[Math.floor(sRand() * FW_PALETTE.length)];
           const rays = [];
-          const rayCount = 62;
+          const rayCount = 68;
           for (let k = 0; k < rayCount; k++) {
             const a = (Math.PI * 2 * k) / rayCount + (sRand() - 0.5) * 0.14;
-            const spd = 95 + sRand() * 225;
-            rays.push({ vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, size: 2.3 + sRand() * 3.0 });
+            const spd = 90 + sRand() * 235;
+            rays.push({ vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, size: 2.0 + sRand() * 2.8 });
           }
           worldFireworks.push({ startMs, launchX, launchY, burstX, burstY, color, rays });
         }
       }
-
-      // Deterministic midnight fireworks scheduler (identical across both windows!)
-      let lastAutoFwSlot = -1;
-
-      // Warm lantern/campfire flicker points aligned to photorealistic cabin windows
-      const lanternPoints = feed === 1
-        ? [{ x: 450, y: 585, r: 95 }]
-        : [{ x: 490, y: 755, r: 175 }, { x: 1225, y: 755, r: 220 }, { x: 1470, y: 755, r: 175 }];
 
       function getNZHourFloat(nowMs) {
         const parts = new Intl.DateTimeFormat('en-NZ', {
@@ -710,50 +568,46 @@
       }
 
       let lastSkyPhase = '';
-
       function applyDynamicSky(hourFloat) {
-        // Determine sky phase: sunset (before 19:30), twilight (19:30-21:30), night (21:30+)
         let phase = skyMode;
         if (phase === 'realtime') {
           if (hourFloat >= 6 && hourFloat < 19.5) phase = 'sunset';
           else if (hourFloat >= 19.5 && hourFloat < 21.5) phase = 'twilight';
           else phase = 'night';
         }
-
         if (phase !== lastSkyPhase) {
           lastSkyPhase = phase;
           if (phase === 'sunset') {
-            sceneryLayer.style.filter = 'brightness(1.12) saturate(1.22) sepia(0.14)';
-            skyTint.style.background = 'linear-gradient(180deg, rgba(255,150,55,0.45) 0%, rgba(255,95,45,0.35) 50%, rgba(120,40,10,0.08) 100%)';
-            skyTint.style.opacity = '0.52';
+            sceneryLayer.style.filter = 'brightness(1.10) saturate(1.18) sepia(0.12)';
+            skyTint.style.background = 'linear-gradient(180deg, rgba(255,155,60,0.34) 0%, rgba(255,95,45,0.24) 50%, rgba(0,0,0,0) 100%)';
+            skyTint.style.opacity = '0.42';
           } else if (phase === 'twilight') {
-            sceneryLayer.style.filter = 'brightness(1.02) saturate(1.15)';
-            skyTint.style.background = 'linear-gradient(180deg, rgba(80,45,140,0.38) 0%, rgba(220,95,45,0.32) 52%, rgba(20,10,30,0.08) 100%)';
-            skyTint.style.opacity = '0.44';
+            sceneryLayer.style.filter = 'brightness(1.02) saturate(1.12)';
+            skyTint.style.background = 'linear-gradient(180deg, rgba(75,45,135,0.28) 0%, rgba(215,95,45,0.22) 52%, rgba(0,0,0,0) 100%)';
+            skyTint.style.opacity = '0.34';
           } else {
-            sceneryLayer.style.filter = 'brightness(0.95) contrast(1.06) saturate(1.12)';
-            skyTint.style.background = 'linear-gradient(180deg, rgba(16,32,90,0.32) 0%, rgba(30,22,70,0.18) 55%, rgba(0,0,0,0) 100%)';
-            skyTint.style.opacity = '0.35';
+            sceneryLayer.style.filter = 'brightness(0.95) contrast(1.05) saturate(1.08)';
+            skyTint.style.background = 'linear-gradient(180deg, rgba(16,32,90,0.26) 0%, rgba(28,20,65,0.14) 55%, rgba(0,0,0,0) 100%)';
+            skyTint.style.opacity = '0.28';
           }
         }
         return phase;
       }
 
-      function drawCloud(x, y, w, h, alpha, phase) {
-        // Soft multi-puff photorealistic volumetric cloud with horizon under-lighting
-        const topCol = phase === 'sunset'
-          ? `rgba(255, 190, 125, ${alpha * 0.72})`
+      function drawVolumetricCloud(x, y, w, h, alpha, phase) {
+        const col = phase === 'sunset'
+          ? `rgba(255, 190, 125, ${alpha})`
           : phase === 'twilight'
-          ? `rgba(195, 118, 110, ${alpha * 0.62})`
-          : `rgba(110, 138, 195, ${alpha * 0.42})`;
+          ? `rgba(190, 120, 115, ${alpha * 0.85})`
+          : `rgba(115, 145, 205, ${alpha * 0.6})`;
         const puffs = [
-          { ox: 0, oy: 0, rx: w * 0.48, ry: h * 0.52 },
-          { ox: -w * 0.25, oy: h * 0.08, rx: w * 0.34, ry: h * 0.42 },
-          { ox: w * 0.26, oy: h * 0.06, rx: w * 0.36, ry: h * 0.44 }
+          { ox: 0, oy: 0, rx: w * 0.48, ry: h * 0.55 },
+          { ox: -w * 0.25, oy: h * 0.08, rx: w * 0.34, ry: h * 0.44 },
+          { ox: w * 0.26, oy: h * 0.06, rx: w * 0.36, ry: h * 0.46 }
         ];
         for (const p of puffs) {
           const cg = ctx.createRadialGradient(x + p.ox, y + p.oy, p.ry * 0.1, x + p.ox, y + p.oy, p.rx);
-          cg.addColorStop(0, topCol);
+          cg.addColorStop(0, col);
           cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
           ctx.fillStyle = cg;
           ctx.beginPath();
@@ -762,709 +616,136 @@
         }
       }
 
-      function drawBird(x, y, scale, flap) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(scale, scale);
-        ctx.strokeStyle = 'rgba(18, 10, 14, 0.85)';
-        ctx.lineWidth = 3.2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-18, flap * 10);
-        ctx.quadraticCurveTo(-8, -8 - flap * 6, 0, 0);
-        ctx.quadraticCurveTo(8, -8 - flap * 6, 18, flap * 10);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawTumbleweed(x, y, r, rot) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(rot);
-        ctx.strokeStyle = 'rgba(65, 38, 18, 0.78)';
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 6; i++) {
-          ctx.rotate(Math.PI / 6);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, r, r * 0.62, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Old West Steam Train chugging across distant horizon ridge (TV 1 -> TV 2)
-      function drawSteamTrain(sx, y, tSec) {
+      // Realistic distant night train lights gliding along the horizon railroad embankment (TV 1 -> TV 2)
+      function drawDistantHorizonTrain(sx, y, tSec) {
         ctx.save();
         ctx.translate(sx, y);
+        ctx.globalCompositeOperation = 'screen';
 
-        // Glowing warm headlight beam ahead of locomotive
-        const beam = ctx.createLinearGradient(75, -18, 250, -8);
-        beam.addColorStop(0, 'rgba(255, 232, 150, 0.45)');
-        beam.addColorStop(1, 'rgba(255, 220, 120, 0)');
+        // Soft glowing headlight cone slicing into the desert dusk
+        const beam = ctx.createLinearGradient(0, 0, 165, 4);
+        beam.addColorStop(0, 'rgba(255, 240, 185, 0.55)');
+        beam.addColorStop(1, 'rgba(255, 220, 130, 0)');
         ctx.fillStyle = beam;
         ctx.beginPath();
-        ctx.moveTo(75, -20);
-        ctx.lineTo(255, -36);
-        ctx.lineTo(255, 4);
-        ctx.lineTo(75, -12);
+        ctx.moveTo(0, -3);
+        ctx.lineTo(165, -18);
+        ctx.lineTo(165, 12);
+        ctx.lineTo(0, 3);
         ctx.closePath();
         ctx.fill();
 
-        // Puffing drifting steam clouds from smokestack
-        for (let i = 0; i < 9; i++) {
-          const puffAge = ((tSec * 2.2 + i * 0.45) % 4.0) / 4.0;
-          const px = 56 - puffAge * 165;
-          const py = -38 - puffAge * 58 + Math.sin(tSec * 2 + i) * 5;
-          const pr = 7 + puffAge * 26;
-          ctx.fillStyle = `rgba(225, 210, 200, ${(1 - puffAge) * 0.34})`;
+        // Warm headlight point bloom
+        const hl = ctx.createRadialGradient(0, 0, 1, 0, 0, 16);
+        hl.addColorStop(0, 'rgba(255, 252, 230, 0.95)');
+        hl.addColorStop(1, 'rgba(255, 210, 110, 0)');
+        ctx.fillStyle = hl;
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Row of tiny warm blurred passenger-car window lights trailing behind
+        for (let w = 1; w <= 16; w++) {
+          const wx = -18 - w * 14 - Math.floor(w / 4) * 8;
+          const wg = ctx.createRadialGradient(wx, 0, 0.5, wx, 0, 6);
+          wg.addColorStop(0, 'rgba(255, 210, 115, 0.72)');
+          wg.addColorStop(1, 'rgba(255, 170, 60, 0)');
+          ctx.fillStyle = wg;
+          ctx.beginPath();
+          ctx.arc(wx, 0, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Soft drifting steam wisps rising above the distant locomotive
+        ctx.globalCompositeOperation = 'source-over';
+        for (let i = 0; i < 6; i++) {
+          const p = ((tSec * 1.4 + i * 0.55) % 3.2) / 3.2;
+          const px = -6 - p * 120;
+          const py = -8 - p * 44;
+          const pr = 6 + p * 22;
+          const sg = ctx.createRadialGradient(px, py, 1, px, py, pr);
+          sg.addColorStop(0, `rgba(215, 200, 195, ${(1 - p) * 0.16})`);
+          sg.addColorStop(1, 'rgba(215, 200, 195, 0)');
+          ctx.fillStyle = sg;
           ctx.beginPath();
           ctx.arc(px, py, pr, 0, Math.PI * 2);
           ctx.fill();
         }
-
-        // 4 Passenger & Box Cars trailing behind
-        for (let c = 0; c < 4; c++) {
-          const cx = -90 - c * 82;
-          ctx.fillStyle = '#180d0b';
-          ctx.fillRect(cx - 72, -26, 72, 22);
-          ctx.fillRect(cx - 76, -28, 80, 4); // roof
-          // Coupling
-          ctx.fillRect(cx, -10, 10, 3);
-          // Warm glowing passenger windows
-          ctx.fillStyle = 'rgba(255, 205, 95, 0.82)';
-          for (let w = 0; w < 4; w++) {
-            ctx.fillRect(cx - 65 + w * 16, -21, 10, 8);
-          }
-          // Wheels
-          ctx.fillStyle = '#0d0605';
-          ctx.beginPath();
-          ctx.arc(cx - 56, -2, 5, 0, Math.PI * 2);
-          ctx.arc(cx - 16, -2, 5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Coal Tender
-        ctx.fillStyle = '#150a08';
-        ctx.fillRect(-78, -22, 48, 18);
-
-        // Steam Locomotive Boiler, Cab, Smokestack & Cowcatcher
-        ctx.fillStyle = '#120806';
-        ctx.fillRect(-26, -34, 30, 30); // cab
-        ctx.fillRect(-30, -37, 36, 4);  // cab roof
-        ctx.fillRect(4, -24, 62, 18);   // boiler
-        ctx.fillRect(50, -40, 10, 18);  // smokestack
-        ctx.fillRect(46, -42, 18, 4);   // stack rim
-        ctx.fillRect(26, -31, 10, 8);   // steam dome
-        // Cowcatcher
-        ctx.beginPath();
-        ctx.moveTo(66, -6);
-        ctx.lineTo(80, 0);
-        ctx.lineTo(66, 0);
-        ctx.closePath();
-        ctx.fill();
-        // Cab warm glow
-        ctx.fillStyle = 'rgba(255, 195, 80, 0.85)';
-        ctx.fillRect(-20, -29, 14, 10);
-        // Brass headlight
-        ctx.fillStyle = '#fff5cc';
-        ctx.beginPath();
-        ctx.arc(70, -17, 4, 0, Math.PI * 2);
-        ctx.fill();
-        // Driving wheels
-        ctx.fillStyle = '#0d0605';
-        [10, 28, 46, 62].forEach((wx) => {
-          ctx.beginPath();
-          ctx.arc(wx, -2, 6, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
         ctx.restore();
       }
 
-      // Grazing / Ambling Longhorn Cattle
-      function drawLonghorn(sx, y, scale, tSec, phase) {
-        ctx.save();
-        ctx.translate(sx, y);
-        ctx.scale(scale, scale);
-        const step = Math.sin(tSec * 2.4 + phase);
-        const graze = Math.sin(tSec * 0.7 + phase) > 0.35 ? 10 : 0;
-
-        ctx.fillStyle = '#1b0f0a';
-        // Body
-        ctx.beginPath();
-        ctx.ellipse(0, -24, 28, 15, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Legs
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = '#1b0f0a';
-        ctx.beginPath();
-        ctx.moveTo(-18, -14); ctx.lineTo(-20 + step * 5, 4);
-        ctx.moveTo(-10, -14); ctx.lineTo(-10 - step * 5, 4);
-        ctx.moveTo(14, -14); ctx.lineTo(14 - step * 5, 4);
-        ctx.moveTo(22, -14); ctx.lineTo(24 + step * 5, 4);
-        ctx.stroke();
-        // Tail
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(-26, -24);
-        ctx.quadraticCurveTo(-34, -14, -31 + Math.sin(tSec * 4 + phase) * 4, -4);
-        ctx.stroke();
-        // Neck & Head + Longhorns
-        ctx.beginPath();
-        ctx.ellipse(30, -28 + graze, 11, 8, 0.25, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#d6c3a5';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(28, -33 + graze);
-        ctx.quadraticCurveTo(22, -46 + graze, 12, -44 + graze);
-        ctx.moveTo(33, -33 + graze);
-        ctx.quadraticCurveTo(42, -46 + graze, 50, -42 + graze);
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      // Galloping Horse + Cowboy Rider Silhouette
-      function drawCowboyRider(sx, y, dir, scale, tSec, phase) {
-        ctx.save();
-        ctx.translate(sx, y);
-        ctx.scale(dir * scale, scale);
-        const g = tSec * 12 + phase;
-        const bob = Math.sin(g) * 4.5;
-
-        // Kicking dust trail behind hooves
-        for (let d = 0; d < 4; d++) {
-          const da = ((tSec * 3.5 + d * 0.25 + phase) % 1);
-          ctx.fillStyle = `rgba(185, 130, 82, ${(1 - da) * 0.28})`;
-          ctx.beginPath();
-          ctx.arc(-28 - da * 70, 2 - da * 16, 7 + da * 18, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.translate(0, bob);
-        ctx.fillStyle = '#140907';
-        ctx.strokeStyle = '#140907';
-
-        // Horse Body
-        ctx.beginPath();
-        ctx.ellipse(0, -34, 34, 15, -0.05, 0, Math.PI * 2);
-        ctx.fill();
-        // Horse Neck & Head
-        ctx.beginPath();
-        ctx.moveTo(22, -42);
-        ctx.lineTo(42, -62);
-        ctx.lineTo(54, -54);
-        ctx.lineTo(48, -46);
-        ctx.lineTo(30, -30);
-        ctx.closePath();
-        ctx.fill();
-        // Flowing Horse Tail
-        ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        ctx.moveTo(-32, -38);
-        ctx.quadraticCurveTo(-50, -34 + Math.sin(g) * 6, -58, -20);
-        ctx.stroke();
-        // Galloping Legs
-        ctx.lineWidth = 5.5;
-        ctx.lineCap = 'round';
-        const l1 = Math.sin(g) * 20;
-        const l2 = Math.sin(g + 1.2) * 20;
-        const l3 = Math.sin(g + Math.PI) * 20;
-        const l4 = Math.sin(g + Math.PI + 1.1) * 20;
-        ctx.beginPath();
-        ctx.moveTo(-22, -24); ctx.lineTo(-26 + l1, 4);
-        ctx.moveTo(-14, -24); ctx.lineTo(-16 + l2, 4);
-        ctx.moveTo(18, -24); ctx.lineTo(20 + l3, 4);
-        ctx.moveTo(26, -24); ctx.lineTo(28 + l4, 4);
-        ctx.stroke();
-
-        // Cowboy Rider Torso, Head & Wide-Brimmed Hat
-        ctx.fillRect(-10, -72, 16, 26);
-        ctx.beginPath();
-        ctx.arc(-2, -79, 7.5, 0, Math.PI * 2);
-        ctx.fill();
-        // Cowboy Hat
-        ctx.beginPath();
-        ctx.ellipse(-2, -84, 17, 3.5, -0.06, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillRect(-9, -93, 14, 9);
-        // Red bandana fluttering
-        ctx.strokeStyle = '#dc2626';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-6, -73);
-        ctx.lineTo(-22, -70 + Math.sin(g * 1.5) * 4);
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      // Wild West Horse & Carriage / Stagecoach (TV 1 -> TV 2)
-      function drawStagecoach(sx, y, tSec) {
-        ctx.save();
-        ctx.translate(sx, y);
-
-        // Trailing desert dust cloud
-        for (let d = 0; d < 6; d++) {
-          const da = ((tSec * 2.4 + d * 0.17) % 1);
-          ctx.fillStyle = `rgba(195, 140, 88, ${(1 - da) * 0.3})`;
-          ctx.beginPath();
-          ctx.arc(-95 - da * 130, 0 - da * 26, 12 + da * 28, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // 2 Galloping Team Horses pulling the carriage
-        drawCowboyRider(138, 0, 1, 0.82, tSec, 0.4);
-        // Cover rider on front horse (team horses have no rider, draw horse silhouette cleanly)
-        // Actually draw clean lead horse + reins:
-        ctx.save();
-        ctx.translate(82, 0);
-        const g = tSec * 10;
-        ctx.fillStyle = '#150907';
-        ctx.strokeStyle = '#150907';
-        ctx.beginPath();
-        ctx.ellipse(0, -28, 28, 12, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(18, -34); ctx.lineTo(36, -50); ctx.lineTo(46, -42); ctx.lineTo(24, -24);
-        ctx.closePath();
-        ctx.fill();
-        ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        ctx.moveTo(-16, -20); ctx.lineTo(-18 + Math.sin(g) * 14, 4);
-        ctx.moveTo(16, -20); ctx.lineTo(18 - Math.sin(g) * 14, 4);
-        ctx.stroke();
-        ctx.restore();
-
-        // Reins connecting driver to horses
-        ctx.strokeStyle = 'rgba(90, 52, 24, 0.85)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(18, -68);
-        ctx.lineTo(120, -42);
-        ctx.stroke();
-
-        // Stagecoach Wooden Cabin Body
-        const bounce = Math.sin(tSec * 9) * 2.2;
-        ctx.save();
-        ctx.translate(0, bounce);
-        ctx.fillStyle = '#2a1209';
-        ctx.strokeStyle = '#c5922e';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(-78, -68);
-        ctx.lineTo(18, -68);
-        ctx.lineTo(26, -24);
-        ctx.lineTo(-86, -24);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Warm glowing cabin windows
-        ctx.fillStyle = 'rgba(255, 205, 95, 0.88)';
-        ctx.fillRect(-62, -58, 24, 18);
-        ctx.fillRect(-26, -58, 24, 18);
-
-        // Luggage rack on roof + Driver with cowboy hat
-        ctx.fillStyle = '#140805';
-        ctx.fillRect(-70, -78, 42, 10);
-        ctx.beginPath();
-        ctx.arc(14, -84, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(14, -89, 15, 3, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillRect(8, -96, 12, 7);
-        ctx.restore();
-
-        // Spinning Spoked Carriage Wheels
-        [-62, 6].forEach((wx, idx) => {
-          const r = idx === 0 ? 22 : 18;
-          ctx.save();
-          ctx.translate(wx, -r + 4);
-          ctx.rotate(tSec * 7.5);
-          ctx.strokeStyle = '#4a2510';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(0, 0, r, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.lineWidth = 2;
-          for (let sp = 0; sp < 4; sp++) {
-            ctx.rotate(Math.PI / 4);
-            ctx.beginPath();
-            ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
-            ctx.stroke();
-          }
-          ctx.restore();
-        });
-
-        ctx.restore();
-      }
-
-      // Desert Lizard scurrying in quick stop-and-dart bursts on foreground sill/rocks (natural desert-camo coloring + shadow)
-      function drawDesertLizard(x, y, dir, scale, tSec, moving) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(dir * scale, scale);
-        const wiggle = moving ? Math.sin(tSec * 28) * 5 : Math.sin(tSec * 3) * 1.2;
-
-        // Ground contact shadow
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-        ctx.beginPath();
-        ctx.ellipse(-4, 6, 26, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#4e3b28';
-        ctx.fillStyle = '#685038';
-        ctx.lineCap = 'round';
-
-        // Undulating S-curve tail
-        ctx.lineWidth = 3.6;
-        ctx.beginPath();
-        ctx.moveTo(-14, 0);
-        ctx.quadraticCurveTo(-28, wiggle * 1.4, -44, -wiggle);
-        ctx.stroke();
-
-        // Body
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 16, 5.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Natural darker dorsal markings
-        ctx.fillStyle = 'rgba(34, 24, 15, 0.65)';
-        ctx.beginPath();
-        ctx.ellipse(-3, -1, 10, 2.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Head
-        ctx.fillStyle = '#745a40';
-        ctx.beginPath();
-        ctx.ellipse(18, -1, 7, 4.2, 0.1, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Tiny scurrying legs
-        ctx.lineWidth = 2.4;
-        const leg = moving ? Math.sin(tSec * 32) * 5 : 0;
-        ctx.beginPath();
-        ctx.moveTo(-8, 3); ctx.lineTo(-11 + leg, 10);
-        ctx.moveTo(-8, -3); ctx.lineTo(-11 - leg, -9);
-        ctx.moveTo(8, 3); ctx.lineTo(11 - leg, 10);
-        ctx.moveTo(8, -3); ctx.lineTo(11 + leg, -9);
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      // Living Photorealistic Campfire Flames & Rising Smoke Plume (Additive Optical Bloom)
-      function drawLivingCampfire(x, y, tSec) {
-        ctx.save();
-        ctx.translate(x, y);
-
-        // Soft drifting campfire smoke curling upward & right in desert breeze
-        for (let i = 0; i < 9; i++) {
-          const p = ((tSec * 0.45 + i * 0.11) % 1);
-          const sx = p * 95 + Math.sin(tSec * 1.5 + i * 2) * 14;
-          const sy = -42 - p * 240;
-          const sr = 16 + p * 56;
-          const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, sr);
-          sg.addColorStop(0, `rgba(195, 178, 168, ${(1 - p) * 0.14})`);
-          sg.addColorStop(1, 'rgba(195, 178, 168, 0)');
-          ctx.fillStyle = sg;
-          ctx.beginPath();
-          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Additive photographic fire bloom
-        ctx.globalCompositeOperation = 'screen';
-        const flick = 0.28 + Math.sin(tSec * 11) * 0.07 + Math.cos(tSec * 17) * 0.05;
-        const g = ctx.createRadialGradient(0, -18, 6, 0, -18, 195);
-        g.addColorStop(0, `rgba(255, 190, 80, ${flick})`);
-        g.addColorStop(0.45, `rgba(255, 105, 25, ${flick * 0.5})`);
-        g.addColorStop(1, 'rgba(255, 60, 0, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(0, -18, 195, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Soft feathered dancing flame tongues
-        ctx.filter = 'blur(2.5px)';
-        const tongues = [
-          { ox: -16, h: 52, w: 18, speed: 9.5, col: 'rgba(255, 95, 18, 0.72)' },
-          { ox: 14, h: 48, w: 17, speed: 11.2, col: 'rgba(255, 115, 24, 0.7)' },
-          { ox: 0, h: 72, w: 22, speed: 8.4, col: 'rgba(255, 175, 45, 0.8)' },
-          { ox: -3, h: 42, w: 13, speed: 13.0, col: 'rgba(255, 245, 185, 0.88)' }
-        ];
-        for (const f of tongues) {
-          const sway = Math.sin(tSec * f.speed + f.ox) * 9;
-          const stretch = f.h + Math.cos(tSec * (f.speed * 0.8) + f.ox) * 12;
-          ctx.fillStyle = f.col;
-          ctx.beginPath();
-          ctx.moveTo(f.ox - f.w, 0);
-          ctx.quadraticCurveTo(f.ox - f.w * 0.6 + sway * 0.5, -stretch * 0.55, f.ox + sway, -stretch);
-          ctx.quadraticCurveTo(f.ox + f.w * 0.6 + sway * 0.5, -stretch * 0.55, f.ox + f.w, 0);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.filter = 'none';
-        ctx.restore();
-      }
-
-      // Spinning Wooden Frontier Windmill next to TV 1 Water Tower
-      function drawSpinningWindmill(x, y, tSec) {
-        ctx.save();
-        ctx.translate(x, y);
-        // Tall slender timber trestle
-        ctx.strokeStyle = 'rgba(28, 15, 9, 0.88)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-14, 72); ctx.lineTo(-4, 0);
-        ctx.moveTo(14, 72); ctx.lineTo(4, 0);
-        ctx.moveTo(-10, 48); ctx.lineTo(10, 48);
-        ctx.moveTo(-7, 24); ctx.lineTo(7, 24);
-        ctx.stroke();
-
-        // Rotating 8-blade wind wheel
-        ctx.rotate(tSec * 1.45);
-        ctx.strokeStyle = 'rgba(42, 24, 14, 0.92)';
-        ctx.lineWidth = 2.4;
-        for (let b = 0; b < 8; b++) {
-          ctx.rotate(Math.PI / 4);
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(0, -28);
-          ctx.lineTo(7, -24);
-          ctx.lineTo(4, -8);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(52, 30, 18, 0.82)';
-          ctx.fill();
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Subtle swaying foreground desert grass tufts
-      function drawSwayingGrass(x, y, tSec, phase) {
-        ctx.save();
-        ctx.translate(x, y);
-        const wind = Math.sin(tSec * 2.2 + phase) * 8 + Math.sin(tSec * 4.5 + phase) * 3;
-        ctx.strokeStyle = 'rgba(34, 42, 22, 0.72)';
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = 'round';
-        for (let i = -3; i <= 3; i++) {
-          ctx.beginPath();
-          ctx.moveTo(i * 4, 0);
-          ctx.quadraticCurveTo(i * 6 + wind * 0.5, -18, i * 9 + wind, -32 - Math.abs(i) * 3);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Photorealistic Twilight Saguaro Cactus with subtle warm sunset rim-light & ground shadow
-      function drawSaguaroCactus(c) {
-        ctx.save();
-        ctx.translate(c.x, c.y);
-        ctx.scale(c.scale, c.scale);
-
-        // Ground contact shadow
-        ctx.fillStyle = 'rgba(10, 6, 4, 0.42)';
-        ctx.beginPath();
-        ctx.ellipse(6, 4, 24, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        const trunkH = 118;
-        const trunkW = 16;
-        const grad = ctx.createLinearGradient(-trunkW / 2, 0, trunkW / 2, 0);
-        grad.addColorStop(0, '#3a462b');   // warm sunset rim on left
-        grad.addColorStop(0.35, '#25311c');
-        grad.addColorStop(1, '#141c10');   // deep twilight shadow on right
-
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-
-        // Left arm
-        const laY = -trunkH * c.leftArm;
-        ctx.strokeStyle = '#1d2716';
-        ctx.lineWidth = 12;
-        ctx.beginPath();
-        ctx.moveTo(-4, laY);
-        ctx.lineTo(-26, laY - 2);
-        ctx.lineTo(-26, laY - 34);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(115, 130, 82, 0.28)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-30, laY - 5);
-        ctx.lineTo(-30, laY - 32);
-        ctx.stroke();
-
-        // Right arm
-        const raY = -trunkH * c.rightArm;
-        ctx.strokeStyle = '#192213';
-        ctx.lineWidth = 12;
-        ctx.beginPath();
-        ctx.moveTo(4, raY);
-        ctx.lineTo(26, raY - 2);
-        ctx.lineTo(26, raY - 32);
-        ctx.stroke();
-
-        // Main fluted saguaro trunk
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.roundRect(-trunkW / 2, -trunkH, trunkW, trunkH + 4, [8, 8, 2, 2]);
-        ctx.fill();
-
-        // Subtle vertical desert cactus rib highlights
-        ctx.strokeStyle = 'rgba(120, 138, 88, 0.22)';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-4, -trunkH + 8); ctx.lineTo(-4, -2);
-        ctx.moveTo(1, -trunkH + 6); ctx.lineTo(1, -2);
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      // Frontier Directional Crossroads Signpost on TV 1 (Feed 1)
+      // Frontier Directional Crossroads Signpost on TV 1 (strictly inside glass!)
       function drawTrailSignpost(posX, posY, timeSec) {
         ctx.save();
         ctx.translate(posX, posY);
 
-        // Ground Base Mound & Desert Stones
-        ctx.fillStyle = '#33190a';
-        ctx.beginPath();
-        ctx.ellipse(0, 8, 68, 16, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#5c2f16';
-        ctx.beginPath();
-        ctx.ellipse(-28, 9, 15, 7, -0.2, 0, Math.PI * 2);
-        ctx.ellipse(26, 10, 18, 8, 0.3, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Main Vertical Timber Post
-        const postW = 34;
-        const postH = 508;
+        const postW = 30;
+        const postH = 475;
         const postGrad = ctx.createLinearGradient(-postW / 2, 0, postW / 2, 0);
-        postGrad.addColorStop(0, '#421f0a');
-        postGrad.addColorStop(0.35, '#683315');
-        postGrad.addColorStop(0.85, '#4e250e');
-        postGrad.addColorStop(1, '#2c1205');
+        postGrad.addColorStop(0, '#361a0a');
+        postGrad.addColorStop(0.35, '#592c13');
+        postGrad.addColorStop(1, '#210e04');
         ctx.fillStyle = postGrad;
         ctx.fillRect(-postW / 2, -postH, postW, postH);
-
-        ctx.strokeStyle = 'rgba(25, 10, 3, 0.65)';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(-6, -postH); ctx.lineTo(-7, 0);
-        ctx.moveTo(6, -postH); ctx.lineTo(5, 0);
-        ctx.stroke();
-
-        // Carved Post Cap
-        ctx.fillStyle = '#5c2d12';
-        ctx.beginPath();
-        ctx.moveTo(-postW / 2 - 3, -postH);
-        ctx.lineTo(0, -postH - 18);
-        ctx.lineTo(postW / 2 + 3, -postH);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#280f04';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
 
         function drawPlank(mountY, angle, width, height, type, text, textOffsetX) {
           ctx.save();
           ctx.translate(0, mountY);
-          const sway = Math.sin(timeSec * 2.1 + mountY * 0.05) * 0.016;
+          const sway = Math.sin(timeSec * 1.8 + mountY * 0.05) * 0.012;
           ctx.rotate(angle + sway);
 
           ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
           ctx.shadowBlur = 14;
-          ctx.shadowOffsetY = 7;
+          ctx.shadowOffsetY = 6;
 
           ctx.beginPath();
           const h2 = height / 2;
-          const ptSize = 28;
+          const ptSize = 24;
           if (type === 'both') {
             const w2 = width / 2;
-            ctx.moveTo(-w2, 0);
-            ctx.lineTo(-w2 + ptSize, -h2);
-            ctx.lineTo(w2 - ptSize, -h2);
-            ctx.lineTo(w2, 0);
-            ctx.lineTo(w2 - ptSize, h2);
-            ctx.lineTo(-w2 + ptSize, h2);
+            ctx.moveTo(-w2, 0); ctx.lineTo(-w2 + ptSize, -h2); ctx.lineTo(w2 - ptSize, -h2);
+            ctx.lineTo(w2, 0); ctx.lineTo(w2 - ptSize, h2); ctx.lineTo(-w2 + ptSize, h2);
             ctx.closePath();
           } else if (type === 'sw') {
-            ctx.moveTo(-width, 0);
-            ctx.lineTo(-width + ptSize, -h2);
-            ctx.lineTo(28, -h2);
-            ctx.lineTo(28, h2);
-            ctx.lineTo(-width + ptSize, h2);
-            ctx.closePath();
-          } else if (type === 'se') {
-            ctx.moveTo(-28, -h2);
-            ctx.lineTo(width - ptSize, -h2);
-            ctx.lineTo(width, 0);
-            ctx.lineTo(width - ptSize, h2);
-            ctx.lineTo(-28, h2);
-            ctx.closePath();
+            ctx.moveTo(-width, 0); ctx.lineTo(-width + ptSize, -h2); ctx.lineTo(24, -h2);
+            ctx.lineTo(24, h2); ctx.lineTo(-width + ptSize, h2); ctx.closePath();
+          } else {
+            ctx.moveTo(-24, -h2); ctx.lineTo(width - ptSize, -h2); ctx.lineTo(width, 0);
+            ctx.lineTo(width - ptSize, h2); ctx.lineTo(-24, h2); ctx.closePath();
           }
 
           const plankGrad = ctx.createLinearGradient(0, -h2, 0, h2);
-          plankGrad.addColorStop(0, '#8a4820');
-          plankGrad.addColorStop(0.25, '#6f3717');
-          plankGrad.addColorStop(0.8, '#562910');
-          plankGrad.addColorStop(1, '#361606');
+          plankGrad.addColorStop(0, '#783f1d');
+          plankGrad.addColorStop(0.5, '#592c12');
+          plankGrad.addColorStop(1, '#2f1406');
           ctx.fillStyle = plankGrad;
           ctx.fill();
 
           ctx.shadowColor = 'transparent';
-          ctx.strokeStyle = '#ffbe66';
-          ctx.lineWidth = 2.0;
+          ctx.strokeStyle = 'rgba(255, 195, 115, 0.55)';
+          ctx.lineWidth = 1.6;
           ctx.stroke();
           ctx.strokeStyle = '#120502';
-          ctx.lineWidth = 3.5;
+          ctx.lineWidth = 2.8;
           ctx.stroke();
-
-          ctx.strokeStyle = 'rgba(35, 14, 5, 0.4)';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          const startX = type === 'sw' ? -width + ptSize : (type === 'both' ? -width / 2 + ptSize : -24);
-          const endX = type === 'se' ? width - ptSize : (type === 'both' ? width / 2 - ptSize : 24);
-          ctx.moveTo(startX, -h2 * 0.42);
-          ctx.lineTo(endX, -h2 * 0.42);
-          ctx.moveTo(startX, h2 * 0.42);
-          ctx.lineTo(endX, h2 * 0.42);
-          ctx.stroke();
-
-          [-8, 8].forEach((ny) => {
-            ctx.fillStyle = '#120703';
-            ctx.beginPath();
-            ctx.arc(0, ny, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#bda18a';
-            ctx.beginPath();
-            ctx.arc(-1, ny - 1, 1.6, 0, Math.PI * 2);
-            ctx.fill();
-          });
 
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.font = "900 28px 'Chakra Petch', sans-serif";
-          ctx.lineWidth = 7;
+          ctx.font = "900 25px 'Chakra Petch', sans-serif";
+          ctx.lineWidth = 6;
           ctx.strokeStyle = '#000000';
           ctx.strokeText(text, textOffsetX, 0);
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = '#fff5e0';
           ctx.fillText(text, textOffsetX, 0);
           ctx.restore();
         }
 
-        drawPlank(-434, 0.04, 370, 64, 'se', '★ KARAOKE STAGE ►', 158);
-        drawPlank(-362, 0, 420, 62, 'both', '◄ GRAZING STATIONS ►', 0);
-        drawPlank(-290, -0.15, 385, 60, 'sw', "★ SHERIFF'S OFFICE ◄", -172);
-        drawPlank(-218, -0.21, 365, 58, 'sw', 'WATERING HOLE ↙', -162);
-        drawPlank(-144, 0.21, 330, 58, 'se', 'GOLD MINE ↘', 135);
-        drawPlank(-72, 0.24, 300, 56, 'se', 'OUTHOUSE ↘', 120);
+        drawPlank(-412, 0.03, 345, 58, 'se', '★ KARAOKE STAGE ►', 148);
+        drawPlank(-344, 0, 390, 56, 'both', '◄ GRAZING STATIONS ►', 0);
+        drawPlank(-276, -0.14, 355, 54, 'sw', "★ SHERIFF'S OFFICE ◄", -160);
+        drawPlank(-208, -0.20, 340, 52, 'sw', 'WATERING HOLE ↙', -152);
+        drawPlank(-140, 0.20, 310, 52, 'se', 'GOLD MINE ↘', 128);
+        drawPlank(-72, 0.22, 285, 50, 'se', 'OUTHOUSE ↘', 115);
 
         ctx.restore();
       }
@@ -1475,7 +756,7 @@
         const { h, m, s, hourFloat } = getNZHourFloat(nowMs);
         const phase = applyDynamicSky(hourFloat);
 
-        // Update clocks (with blinking colons!)
+        // Blinking-colon clocks
         const clockHTML =
           `${String(h).padStart(2, '0')}<span class="blink-colon">:</span>` +
           `${String(m).padStart(2, '0')}<span class="blink-colon">:</span>` +
@@ -1493,23 +774,20 @@
           plaqueCountdown.innerHTML = `${hrs}<span class="blink-colon">:</span>${mins}<span class="blink-colon">:</span>${secs}`;
           skyMidnightOverlay.classList.remove('is-visible');
 
-          // Countdown Clock appears on BOTH TVs from 9:00 PM (<= 3 hours = 10800s left) and scales up continuously!
+          // Progressive Countdown Clock on BOTH TVs from 9:00 PM (<= 3h), massive at 11:55 PM
           if (totalSec <= 10800 && totalSec > 10) {
             tv1ClockBoard.classList.add('is-visible');
             tv1H.textContent = hrs;
             tv1M.textContent = mins;
             tv1S.textContent = secs;
-
             if (totalSec <= 300) {
-              // 11:55 PM - 11:59:50 PM: MASSIVE COUNTDOWN MODE!
-              const final5Prog = 1 - (totalSec - 10) / 290; // 0 -> 1 over final 5 mins
-              const massiveScale = 1.72 + Math.max(0, Math.min(1, final5Prog)) * 0.24; // 1.72x -> 1.96x!
+              const final5Prog = 1 - (totalSec - 10) / 290;
+              const massiveScale = 1.72 + Math.max(0, Math.min(1, final5Prog)) * 0.24;
               tv1ClockBoard.classList.add('is-massive');
               tv1ClockBoard.style.top = '195px';
               tv1ClockBoard.style.transform = `translateX(-50%) scale(${massiveScale.toFixed(3)})`;
               tv1Subpill.textContent = '★ FINAL COUNTDOWN TO 2027! ★';
             } else {
-              // 9:00 PM (10800s) -> 11:55 PM (300s): Smooth progressive growth 0.85x -> 1.45x
               const prog = 1 - (totalSec - 300) / (10800 - 300);
               const dynScale = 0.85 + Math.max(0, Math.min(1, prog)) * 0.60;
               const dynTop = 82 + Math.max(0, Math.min(1, prog)) * 68;
@@ -1519,7 +797,6 @@
               tv1Subpill.textContent = 'COUNTDOWN UNTIL 2027!';
             }
           } else {
-            // Hidden before 9:00 PM (and during the giant 10-second full-sky overlay)
             tv1ClockBoard.classList.remove('is-visible', 'is-massive');
           }
 
@@ -1537,7 +814,6 @@
             lastTenSec = null;
           }
         } else {
-          // MIDNIGHT 2027: MASSIVE FIREWORKS DISPLAY ACROSS BOTH TVS!
           tv1ClockBoard.classList.remove('is-visible', 'is-massive');
           skyTenOverlay.classList.remove('is-visible');
           skyMidnightOverlay.classList.add('is-visible');
@@ -1546,7 +822,6 @@
             midnightFired = true;
             launchWorldSalvo(nowMs, 18);
           }
-          // Massive continuous multi-burst fireworks across 3840x1080 sky every 0.75s after midnight!
           const slot = Math.floor(nowMs / 750);
           if (slot !== lastAutoFwSlot) {
             lastAutoFwSlot = slot;
@@ -1556,313 +831,196 @@
 
         ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
-        // Clip effects inside the zoomed-in minimal-surround cabin window opening
+        // STRICT CLIP INSIDE REAL WOODEN WINDOW GLASS — ZERO ANIMATIONS EVER BLEED OVER WINDOW SURROUNDS!
         ctx.save();
         ctx.beginPath();
-        ctx.rect(52, 26, VIEW_W - 104, VIEW_H - 52);
+        ctx.rect(GLASS.x, GLASS.y, GLASS.w, GLASS.h);
         ctx.clip();
 
-        // 1. Live Celestial Body (Glowing Sun or Desert Moon traversing Window 1 -> Window 2!)
-        const celestialProgress = ((tSec * 6) % (WORLD_W + 400)) - 200; // smooth continuous traversal across TV1 -> TV2
-        const celX = celestialProgress - CAM_X;
-        const celArc = Math.sin((celestialProgress / WORLD_W) * Math.PI);
-        const celY = 340 - celArc * 210;
-        if (celX > -260 && celX < VIEW_W + 260) {
-          const isSun = phase === 'sunset';
-          const glowR = isSun ? 180 : 120;
-          const cg = ctx.createRadialGradient(celX, celY, 8, celX, celY, glowR);
-          cg.addColorStop(0, isSun ? 'rgba(255, 240, 175, 0.85)' : 'rgba(245, 248, 255, 0.78)');
-          cg.addColorStop(0.35, isSun ? 'rgba(255, 160, 60, 0.35)' : 'rgba(180, 210, 255, 0.25)');
-          cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = cg;
-          ctx.beginPath();
-          ctx.arc(celX, celY, glowR, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = isSun ? '#fff1b8' : '#f4f7ff';
-          ctx.beginPath();
-          ctx.arc(celX, celY, isSun ? 40 : 28, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // 2. Twinkling Milky Way Stars (strongest at twilight/night)
-        const starVis = phase === 'sunset' ? 0.25 : phase === 'twilight' ? 0.65 : 1.0;
+        // 1. Subtle Twinkling Starfield
+        const starVis = phase === 'sunset' ? 0.22 : phase === 'twilight' ? 0.65 : 0.95;
         for (const st of worldStars) {
           const sx = st.x - CAM_X;
-          if (sx < 0 || sx > VIEW_W) continue;
-          const a = (0.2 + (Math.sin(tSec * st.speed + st.phase) * 0.5 + 0.5) * 0.78) * starVis;
-          ctx.fillStyle = `rgba(255, 248, 220, ${a})`;
+          if (sx < GLASS.x || sx > GLASS.x + GLASS.w) continue;
+          const a = (0.15 + (Math.sin(tSec * st.speed + st.phase) * 0.5 + 0.5) * 0.72) * starVis;
+          ctx.fillStyle = `rgba(255, 248, 225, ${a})`;
           ctx.beginPath();
           ctx.arc(sx, st.y, st.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // 3. Deterministic Shooting Star streaking continuously from Window 1 -> Window 2 every 7 seconds!
-        const cometPeriod = 7.0;
+        // 2. Shooting Star streaking seamlessly from TV 1 -> TV 2 every 8s
+        const cometPeriod = 8.0;
         const cometCycle = Math.floor(tSec / cometPeriod);
         const cometLocalT = tSec % cometPeriod;
-        if (cometLocalT < 2.2) {
+        if (cometLocalT < 2.1) {
           const cRand = mulberry32(cometCycle * 9973);
-          const startX = 400 + cRand() * 1400;
-          const startY = 85 + cRand() * 140;
-          const wx = startX + cometLocalT * 920; // crosses straight from TV1 into TV2!
-          const wy = startY + cometLocalT * 115;
+          const startX = 450 + cRand() * 1400;
+          const startY = 88 + cRand() * 140;
+          const wx = startX + cometLocalT * 940;
+          const wy = startY + cometLocalT * 105;
           const sx = wx - CAM_X;
-          const alpha = Math.sin((cometLocalT / 2.2) * Math.PI);
-          if (sx > -300 && sx < VIEW_W + 300) {
-            const tailGrad = ctx.createLinearGradient(sx, wy, sx - 210, wy - 26);
-            tailGrad.addColorStop(0, `rgba(255, 250, 220, ${alpha})`);
+          const alpha = Math.sin((cometLocalT / 2.1) * Math.PI);
+          if (sx > -260 && sx < VIEW_W + 260) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            const tailGrad = ctx.createLinearGradient(sx, wy, sx - 200, wy - 22);
+            tailGrad.addColorStop(0, `rgba(255, 250, 225, ${alpha})`);
             tailGrad.addColorStop(1, 'rgba(255, 220, 150, 0)');
             ctx.strokeStyle = tailGrad;
-            ctx.lineWidth = 3.5;
+            ctx.lineWidth = 2.8;
             ctx.beginPath();
             ctx.moveTo(sx, wy);
-            ctx.lineTo(sx - 210, wy - 26);
+            ctx.lineTo(sx - 200, wy - 22);
             ctx.stroke();
-
-            ctx.fillStyle = `rgba(255, 255, 240, ${alpha})`;
-            ctx.beginPath();
-            ctx.arc(sx, wy, 3.8, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.restore();
           }
         }
 
-        // 4. Volumetric Desert Clouds gliding seamlessly Window 1 -> Window 2
+        // 3. Soft Volumetric Desert Clouds drifting seamlessly TV 1 -> TV 2
         for (const c of worldClouds) {
-          const wx = ((c.x0 + tSec * c.speed) % (WORLD_W + 700)) - 350;
+          const wx = ((c.x0 + tSec * c.speed) % (WORLD_W + 800)) - 400;
           const sx = wx - CAM_X;
           if (sx > -c.w && sx < VIEW_W + c.w) {
-            drawCloud(sx, c.y, c.w, c.h, c.opacity, phase);
+            drawVolumetricCloud(sx, c.y, c.w, c.h, c.opacity, phase);
           }
         }
 
-        // 5. Occasional synchronized heat-lightning shimmer across both windows
-        const flashSlot = Math.floor(tSec / 19);
-        const flashLocal = tSec % 19;
-        if (flashLocal < 0.28 && (flashSlot % 2 === 0)) {
-          const intensity = Math.sin((flashLocal / 0.28) * Math.PI) * 0.16;
-          ctx.fillStyle = `rgba(255, 220, 180, ${intensity})`;
-          ctx.fillRect(0, 60, VIEW_W, 420);
-        }
-
-        // 6. Soaring Desert Hawks gliding continuously from Window 1 -> Window 2
-        for (const b of worldBirds) {
-          const wx = ((b.x0 + tSec * b.speed) % (WORLD_W + 240)) - 120;
-          const sx = wx - CAM_X;
-          if (sx > -80 && sx < VIEW_W + 80) {
-            const by = b.yBase + Math.sin(tSec * 1.1 + b.x0) * b.amp;
-            const flap = Math.sin(tSec * b.wingSpeed + b.x0);
-            drawBird(sx, by, b.scale, flap);
-          }
-        }
-
-        // 6b. Old West Steam Train chugging across distant horizon ridge (TV 1 -> TV 2)
-        const trainPeriod = 56; // crosses full 3840px world every 56s
-        const trainWx = ((tSec * 92) % (WORLD_W + 1400)) - 420;
+        // 4. Realistic Distant Horizon Train Lights gliding along the real railroad ridge (TV 1 -> TV 2)
+        const trainWx = ((tSec * 72) % (WORLD_W + 900)) - 300;
         const trainSx = trainWx - CAM_X;
-        if (trainSx > -520 && trainSx < VIEW_W + 520) {
-          drawSteamTrain(trainSx, 618, tSec);
+        if (trainSx > -380 && trainSx < VIEW_W + 380) {
+          drawDistantHorizonTrain(trainSx, 622, tSec);
         }
 
-        // 6c. Grazing Longhorn Cattle Herd across open plains (TV 1 -> TV 2)
-        for (const cow of worldCattle) {
-          const wx = ((cow.x0 + tSec * cow.speed) % (WORLD_W + 160)) - 80;
-          const sx = wx - CAM_X;
-          if (sx > -90 && sx < VIEW_W + 90) {
-            drawLonghorn(sx, cow.y, cow.scale, tSec, cow.phase);
-          }
-        }
-
-        // 6c2. Extra Saguaro Cacti distributed across open desert valley (Both TV 1 & TV 2)
-        for (const cactus of extraCacti) {
-          drawSaguaroCactus(cactus);
-        }
-
-        // 6d. Wild West Horse & Carriage / Stagecoach rolling across frontier trail (TV 1 -> TV 2)
-        const coachWx = ((tSec * 118 + 900) % (WORLD_W + 1100)) - 320;
-        const coachSx = coachWx - CAM_X;
-        if (coachSx > -320 && coachSx < VIEW_W + 320) {
-          drawStagecoach(coachSx, 795, tSec);
-        }
-
-        // 6e. Random Cowboys riding past on galloping horses (TV 1 <-> TV 2)
-        for (let ci = 0; ci < worldCowboys.length; ci++) {
-          const cb = worldCowboys[ci];
-          const localT = (tSec + cb.offsetSec) % cb.cycleSec;
-          const travelDur = (WORLD_W + 360) / cb.speed;
-          if (localT < travelDur) {
-            const wx = cb.dir === 1
-              ? -180 + localT * cb.speed
-              : (WORLD_W + 180) - localT * cb.speed;
-            const sx = wx - CAM_X;
-            if (sx > -140 && sx < VIEW_W + 140) {
-              drawCowboyRider(sx, cb.y, cb.dir, cb.scale, tSec, ci * 2.1);
-            }
-          }
-        }
-
-        // 7. Rolling Tumbleweeds bouncing across dusty frontier road Window 1 -> Window 2
-        for (const tw of worldTumbleweeds) {
-          const wx = ((tw.x0 + tSec * tw.speed) % (WORLD_W + 240)) - 120;
-          const sx = wx - CAM_X;
-          if (sx > -60 && sx < VIEW_W + 60) {
-            const bounce = Math.abs(Math.sin(tSec * tw.bounceSpeed + tw.x0)) * 28;
-            drawTumbleweed(sx, tw.yBase - bounce, tw.radius, tSec * 3.8 + tw.x0);
-          }
-        }
-
-        // 7b. Desert Lizards darting across warm rocks & wooden sill (BOTH TV 1 & TV 2!)
-        for (const liz of desertLizards) {
-          const lt = (tSec + liz.offset + (feed === 2 ? 4.5 : 0)) % liz.cycleSec;
-          let prog = 0;
-          let dir = 1;
-          let moving = false;
-          if (lt < 2.2) {
-            prog = lt / 2.2;
-            dir = 1;
-            moving = true;
-          } else if (lt < 7.0) {
-            prog = 1;
-            dir = 1;
-          } else if (lt < 9.2) {
-            prog = 1 - (lt - 7.0) / 2.2;
-            dir = -1;
-            moving = true;
-          } else {
-            prog = 0;
-            dir = -1;
-          }
-          drawDesertLizard(liz.x0 + prog * liz.range, liz.y, dir, liz.scale, tSec, moving);
-        }
-
-        // 7c. Wind-swept desert dust wisps gliding seamlessly TV 1 -> TV 2
+        // 5. Soft Desert Wind Dust Wisps drifting TV 1 -> TV 2
         for (const dw of worldDustWisps) {
-          const wx = ((dw.x0 + tSec * dw.speed) % (WORLD_W + 400)) - 200;
+          const wx = ((dw.x0 + tSec * dw.speed) % (WORLD_W + 500)) - 250;
           const sx = wx - CAM_X;
           if (sx > -dw.w && sx < VIEW_W + dw.w) {
             const dg = ctx.createLinearGradient(sx - dw.w / 2, dw.y, sx + dw.w / 2, dw.y);
-            dg.addColorStop(0, 'rgba(235, 175, 115, 0)');
-            dg.addColorStop(0.5, `rgba(235, 175, 115, ${dw.alpha})`);
-            dg.addColorStop(1, 'rgba(235, 175, 115, 0)');
+            dg.addColorStop(0, 'rgba(235, 175, 120, 0)');
+            dg.addColorStop(0.5, `rgba(235, 175, 120, ${dw.alpha})`);
+            dg.addColorStop(1, 'rgba(235, 175, 120, 0)');
             ctx.fillStyle = dg;
-            ctx.fillRect(sx - dw.w / 2, dw.y, dw.w, 12);
+            ctx.fillRect(sx - dw.w / 2, dw.y, dw.w, 16);
           }
         }
 
-        // 7d. Glowing desert fireflies drifting continuously TV 1 -> TV 2
-        for (const ff of worldFireflies) {
-          const wx = (ff.x0 + tSec * ff.vx) % WORLD_W;
-          const sx = wx - CAM_X;
-          if (sx < 0 || sx > VIEW_W) continue;
-          const fy = ff.y0 + Math.sin(tSec * 1.4 + ff.phase) * ff.ampY;
-          const glow = 0.15 + (Math.sin(tSec * ff.blinkSpeed + ff.phase) * 0.5 + 0.5) * 0.8;
-          const fg = ctx.createRadialGradient(sx, fy, 0, sx, fy, 12);
-          fg.addColorStop(0, `rgba(255, 245, 150, ${glow})`);
-          fg.addColorStop(1, 'rgba(255, 200, 60, 0)');
-          ctx.fillStyle = fg;
-          ctx.beginPath();
-          ctx.arc(sx, fy, 12, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // 7e. Scene-specific living details: TV 1 Spinning Windmill & Swaying Grass | TV 2 Living Campfire & Twinkling Edison String Lights
-        if (feed === 1) {
-          drawSpinningWindmill(385, 558, tSec);
-          [320, 560, 840, 1180, 1520].forEach((gx, idx) => drawSwayingGrass(gx, 965, tSec, idx * 1.4));
-        } else {
-          // Living crackling campfire flames + smoke plume aligned to photorealistic TV 2 stone firepit
-          drawLivingCampfire(1225, 760, tSec);
-          // Warm pulsing halos on all 10 Edison string lights across top porch eaves
+        // 6. Photorealistic Optical Flicker on Real Photographed Lanterns, Campfire & Edison Bulbs (TV 2)
+        if (feed === 2) {
           ctx.save();
           ctx.globalCompositeOperation = 'screen';
+          // Real brass oil lanterns & stone campfire natural warm breathing bloom
+          for (const lp of tv2Lights) {
+            const flick = 0.14 + (Math.sin(tSec * lp.speed + lp.x) * 0.5 + 0.5) * 0.14;
+            const lg = ctx.createRadialGradient(lp.x, lp.y, 8, lp.x, lp.y, lp.r);
+            lg.addColorStop(0, `rgba(255, 195, 85, ${flick})`);
+            lg.addColorStop(0.5, `rgba(255, 120, 30, ${flick * 0.45})`);
+            lg.addColorStop(1, 'rgba(255, 90, 10, 0)');
+            ctx.fillStyle = lg;
+            ctx.beginPath();
+            ctx.arc(lp.x, lp.y, lp.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Real Edison bulbs warm halo shimmer
           edisonBulbs.forEach((b, idx) => {
-            const pulse = 0.24 + (Math.sin(tSec * 2.8 + idx * 0.9) * 0.5 + 0.5) * 0.22;
-            const bg = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, 64);
-            bg.addColorStop(0, `rgba(255, 232, 145, ${pulse})`);
-            bg.addColorStop(1, 'rgba(255, 165, 45, 0)');
+            const pulse = 0.18 + (Math.sin(tSec * 2.5 + idx * 1.1) * 0.5 + 0.5) * 0.16;
+            const bg = ctx.createRadialGradient(b.x, b.y, 3, b.x, b.y, 58);
+            bg.addColorStop(0, `rgba(255, 232, 150, ${pulse})`);
+            bg.addColorStop(1, 'rgba(255, 160, 45, 0)');
             ctx.fillStyle = bg;
             ctx.beginPath();
-            ctx.arc(b.x, b.y, 64, 0, Math.PI * 2);
+            ctx.arc(b.x, b.y, 58, 0, Math.PI * 2);
             ctx.fill();
           });
           ctx.restore();
+
+          // Soft curling campfire smoke rising naturally from the REAL stone firepit
+          for (let i = 0; i < 8; i++) {
+            const p = ((tSec * 0.36 + i * 0.125) % 1);
+            const sx = 1268 + p * 110 + Math.sin(tSec * 1.3 + i * 2) * 16;
+            const sy = 760 - p * 280;
+            const sr = 20 + p * 65;
+            const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, sr);
+            sg.addColorStop(0, `rgba(205, 192, 185, ${(1 - p) * 0.12})`);
+            sg.addColorStop(1, 'rgba(205, 192, 185, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
-        // 8. Warm flickering lantern & campfire light pools
-        for (let i = 0; i < lanternPoints.length; i++) {
-          const lp = lanternPoints[i];
-          const flick = 0.11 + (Math.sin(tSec * 5.2 + i * 2.1) * 0.5 + 0.5) * 0.12;
-          const grad = ctx.createRadialGradient(lp.x, lp.y, 10, lp.x, lp.y, lp.r);
-          grad.addColorStop(0, `rgba(255, 175, 65, ${flick})`);
-          grad.addColorStop(1, 'rgba(255, 120, 20, 0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(lp.x, lp.y, lp.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // 9. Wind-swept Campfire Embers & Fireflies drifting continuously Window 1 -> Window 2
+        // 7. Wind-swept glowing campfire embers drifting TV 1 -> TV 2
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
         for (const em of worldEmbers) {
           const wx = (em.x0 + tSec * em.vx) % WORLD_W;
-          const wy = 420 + (((em.y0 + tSec * em.vy - 420) % 600) + 600) % 600;
+          const wy = 420 + (((em.y0 + tSec * em.vy - 420) % 580) + 580) % 580;
           const sx = wx - CAM_X;
-          if (sx < 0 || sx > VIEW_W) continue;
-          const a = Math.max(0, Math.min(0.85, ((wy - 420) / 520) * 0.9));
+          if (sx < GLASS.x || sx > GLASS.x + GLASS.w) continue;
+          const a = Math.max(0, Math.min(0.8, ((wy - 420) / 500) * 0.85));
           ctx.fillStyle = `rgba(255, 195, 85, ${a})`;
           ctx.beginPath();
           ctx.arc(sx, wy, em.r, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
 
-        // 10. Synchronized World Fireworks launching straight out of the Saguaro Cacti tips (STRICTLY at/after midnight or manual trigger!)
+        // 8. Midnight Fireworks launching straight out of the real cacti tips (ONLY at/after midnight or manual trigger!)
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
         for (let i = worldFireworks.length - 1; i >= 0; i--) {
           const fw = worldFireworks[i];
           const ageSec = (nowMs - fw.startMs) / 1000;
           if (ageSec < 0) continue;
-          if (ageSec > 2.6) {
-            worldFireworks.splice(i, 1);
-            continue;
-          }
+          if (ageSec > 2.6) { worldFireworks.splice(i, 1); continue; }
           const lx = fw.launchX - CAM_X;
           const bx = fw.burstX - CAM_X;
           if (ageSec < 0.55) {
-            // Rocket shooting straight up out of the cactus tip + glowing muzzle flash at cactus tip!
             const prog = ageSec / 0.55;
             const ease = 1 - Math.pow(1 - prog, 2);
             const rx = lx + (bx - lx) * ease;
             const ry = fw.launchY - (fw.launchY - fw.burstY) * ease;
-            if (lx > -60 && lx < VIEW_W + 60 && ageSec < 0.22) {
+            if (lx > GLASS.x && lx < GLASS.x + GLASS.w && ageSec < 0.22) {
               const flashA = 1 - ageSec / 0.22;
-              const fg = ctx.createRadialGradient(lx, fw.launchY, 2, lx, fw.launchY, 44 * flashA + 10);
+              const fg = ctx.createRadialGradient(lx, fw.launchY, 2, lx, fw.launchY, 48 * flashA + 10);
               fg.addColorStop(0, `rgba(255, 250, 210, ${flashA})`);
               fg.addColorStop(1, 'rgba(255, 160, 40, 0)');
               ctx.fillStyle = fg;
               ctx.beginPath();
-              ctx.arc(lx, fw.launchY, 44 * flashA + 10, 0, Math.PI * 2);
+              ctx.arc(lx, fw.launchY, 48 * flashA + 10, 0, Math.PI * 2);
               ctx.fill();
             }
-            if (rx > -40 && rx < VIEW_W + 40) {
-              ctx.strokeStyle = 'rgba(255, 225, 140, 0.75)';
-              ctx.lineWidth = 3;
+            if (rx > GLASS.x && rx < GLASS.x + GLASS.w) {
+              ctx.strokeStyle = 'rgba(255, 228, 150, 0.78)';
+              ctx.lineWidth = 2.8;
               ctx.beginPath();
               ctx.moveTo(rx, ry);
-              ctx.lineTo(rx - (bx - lx) * 0.08, ry + 34);
+              ctx.lineTo(rx - (bx - lx) * 0.08, ry + 32);
               ctx.stroke();
-              ctx.fillStyle = fw.color;
-              ctx.beginPath();
-              ctx.arc(rx, ry, 4.2, 0, Math.PI * 2);
-              ctx.fill();
             }
           } else {
-            // Huge burst that spills across the seam between Window 1 & Window 2!
             const bt = ageSec - 0.55;
             const life = Math.max(0, 1 - bt / 2.05);
+            // Sky illumination flash on burst
+            if (bt < 0.35 && bx > -200 && bx < VIEW_W + 200) {
+              const skyFlash = (1 - bt / 0.35) * 0.22;
+              const sg = ctx.createRadialGradient(bx, fw.burstY, 10, bx, fw.burstY, 340);
+              sg.addColorStop(0, `rgba(255, 225, 150, ${skyFlash})`);
+              sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              ctx.fillStyle = sg;
+              ctx.beginPath();
+              ctx.arc(bx, fw.burstY, 340, 0, Math.PI * 2);
+              ctx.fill();
+            }
             ctx.globalAlpha = life;
             ctx.fillStyle = fw.color;
             for (const ray of fw.rays) {
               const px = bx + ray.vx * bt * (1 - bt * 0.14);
               const py = fw.burstY + ray.vy * bt + 68 * bt * bt;
-              if (px > -20 && px < VIEW_W + 20 && py > 0 && py < VIEW_H) {
+              if (px > GLASS.x && px < GLASS.x + GLASS.w && py > GLASS.y && py < GLASS.y + GLASS.h) {
                 ctx.beginPath();
                 ctx.arc(px, py, ray.size * life, 0, Math.PI * 2);
                 ctx.fill();
@@ -1871,25 +1029,14 @@
             ctx.globalAlpha = 1;
           }
         }
-
-        // 11. Foreground Frontier Directional Signpost on TV 1 (Feed 1)
-        if (feed === 1) {
-          drawTrailSignpost(1295, 955, tSec);
-        }
-
         ctx.restore();
 
-        // 12. Subtle warm cabin interior air dust motes (drifting softly INSIDE the cabin in front of the glass)
-        for (const m of cabinMotes) {
-          const mx = ((m.x + tSec * m.vx) % VIEW_W + VIEW_W) % VIEW_W;
-          const my = ((m.y + tSec * m.vy) % VIEW_H + VIEW_H) % VIEW_H;
-          const ma = 0.08 + (Math.sin(tSec * 1.5 + m.phase) * 0.5 + 0.5) * 0.14;
-          ctx.fillStyle = `rgba(255, 225, 175, ${ma})`;
-          ctx.beginPath();
-          ctx.arc(mx, my, m.r, 0, Math.PI * 2);
-          ctx.fill();
+        // 9. Foreground Directional Signpost on TV 1 (strictly inside window glass bounds!)
+        if (feed === 1) {
+          drawTrailSignpost(1395, 1015, tSec);
         }
 
+        ctx.restore(); // End strict GLASS clip!
         requestAnimationFrame(tick);
       }
 
