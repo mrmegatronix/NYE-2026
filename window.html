@@ -474,7 +474,6 @@
               skyTenNum.style.animation = 'none';
               void skyTenNum.offsetWidth;
               skyTenNum.style.animation = '';
-              spawnRocket(280 + Math.random() * (W - 560), 120 + Math.random() * 260);
             }
           } else {
             skyTenOverlay.classList.remove('is-visible');
@@ -560,9 +559,8 @@
           ctx.fill();
         }
 
-        // Ambient periodic fireworks over the desert mesas (higher rate at midnight!)
-        const fwChance = (midnightFired || forceMidnight) ? 0.055 : 0.008;
-        if (Math.random() < fwChance) {
+        // Fireworks ONLY at/after midnight (or manual admin trigger)
+        if ((midnightFired || forceMidnight) && Math.random() < 0.055) {
           spawnRocket(220 + Math.random() * (W - 440), 100 + Math.random() * 280);
         }
 
