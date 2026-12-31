@@ -633,6 +633,24 @@
         { x: 1636, y: 245 }
       ];
 
+      // 5h. Extra desert Saguaro cacti across both cabin window landscapes
+      const extraCacti = feed === 1
+        ? [
+            { x: 315, y: 845, scale: 1.15, leftArm: 0.42, rightArm: 0.58 },
+            { x: 475, y: 740, scale: 0.68, leftArm: 0.55, rightArm: 0.35 },
+            { x: 640, y: 795, scale: 0.85, leftArm: 0.38, rightArm: 0.62 },
+            { x: 965, y: 715, scale: 0.58, leftArm: 0.60, rightArm: 0.44 },
+            { x: 1125, y: 770, scale: 0.78, leftArm: 0.48, rightArm: 0.34 },
+            { x: 1575, y: 830, scale: 1.08, leftArm: 0.56, rightArm: 0.40 }
+          ]
+        : [
+            { x: 335, y: 725, scale: 0.74, leftArm: 0.45, rightArm: 0.60 },
+            { x: 760, y: 675, scale: 0.52, leftArm: 0.58, rightArm: 0.38 },
+            { x: 1015, y: 660, scale: 0.46, leftArm: 0.40, rightArm: 0.54 },
+            { x: 1365, y: 690, scale: 0.62, leftArm: 0.52, rightArm: 0.36 },
+            { x: 1595, y: 735, scale: 0.82, leftArm: 0.38, rightArm: 0.56 }
+          ];
+
       // 6. Synchronized World Fireworks (ONLY at/after midnight or manual trigger!)
       const worldFireworks = [];
       const FW_PALETTE = ['#ffe89e', '#f5c542', '#ff9b26', '#ff4757', '#fff5d6', '#38bdf8'];
@@ -1229,6 +1247,71 @@
         ctx.restore();
       }
 
+      // Photorealistic Twilight Saguaro Cactus with subtle warm sunset rim-light & ground shadow
+      function drawSaguaroCactus(c) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.scale, c.scale);
+
+        // Ground contact shadow
+        ctx.fillStyle = 'rgba(10, 6, 4, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(6, 4, 24, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const trunkH = 118;
+        const trunkW = 16;
+        const grad = ctx.createLinearGradient(-trunkW / 2, 0, trunkW / 2, 0);
+        grad.addColorStop(0, '#3a462b');   // warm sunset rim on left
+        grad.addColorStop(0.35, '#25311c');
+        grad.addColorStop(1, '#141c10');   // deep twilight shadow on right
+
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Left arm
+        const laY = -trunkH * c.leftArm;
+        ctx.strokeStyle = '#1d2716';
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(-4, laY);
+        ctx.lineTo(-26, laY - 2);
+        ctx.lineTo(-26, laY - 34);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(115, 130, 82, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-30, laY - 5);
+        ctx.lineTo(-30, laY - 32);
+        ctx.stroke();
+
+        // Right arm
+        const raY = -trunkH * c.rightArm;
+        ctx.strokeStyle = '#192213';
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(4, raY);
+        ctx.lineTo(26, raY - 2);
+        ctx.lineTo(26, raY - 32);
+        ctx.stroke();
+
+        // Main fluted saguaro trunk
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(-trunkW / 2, -trunkH, trunkW, trunkH + 4, [8, 8, 2, 2]);
+        ctx.fill();
+
+        // Subtle vertical desert cactus rib highlights
+        ctx.strokeStyle = 'rgba(120, 138, 88, 0.22)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-4, -trunkH + 8); ctx.lineTo(-4, -2);
+        ctx.moveTo(1, -trunkH + 6); ctx.lineTo(1, -2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
       // Frontier Directional Crossroads Signpost on TV 1 (Feed 1)
       function drawTrailSignpost(posX, posY, timeSec) {
         ctx.save();
@@ -1574,6 +1657,11 @@
           if (sx > -90 && sx < VIEW_W + 90) {
             drawLonghorn(sx, cow.y, cow.scale, tSec, cow.phase);
           }
+        }
+
+        // 6c2. Extra Saguaro Cacti distributed across open desert valley (Both TV 1 & TV 2)
+        for (const cactus of extraCacti) {
+          drawSaguaroCactus(cactus);
         }
 
         // 6d. Wild West Horse & Carriage / Stagecoach rolling across frontier trail (TV 1 -> TV 2)
