@@ -45,12 +45,14 @@
       transform: translate(-50%, -50%) scale(1);
     }
 
-    /* Living Illustrated Western Landscape Backdrop (keeps painted wood window frame intact) */
+    /* Living Illustrated Western Landscape Backdrop (zoomed to minimize outer wood surround) */
     .scenery-layer {
       position: absolute;
       inset: 0;
       background-size: 100% 100%;
       background-position: center center;
+      transform: scale(1.18);
+      transform-origin: center center;
       transition: filter 2.5s ease;
       z-index: 1;
     }
@@ -651,25 +653,37 @@
             { x: 1595, y: 735, scale: 0.82, leftArm: 0.38, rightArm: 0.56 }
           ];
 
-      // 6. Synchronized World Fireworks (ONLY at/after midnight or manual trigger!)
+      // 6. Synchronized World Fireworks launching straight out of the Saguaro Cacti tips (ONLY at/after midnight or manual trigger!)
+      const WORLD_CACTUS_TIPS = [
+        // TV 1 cacti tips (worldX 0..1920)
+        { x: 315, y: 709 }, { x: 475, y: 660 }, { x: 640, y: 695 },
+        { x: 785, y: 585 }, { x: 965, y: 646 }, { x: 1125, y: 678 },
+        { x: 1410, y: 585 }, { x: 1575, y: 702 },
+        // TV 2 cacti tips (worldX 1920..3840)
+        { x: 1920 + 335, y: 638 }, { x: 1920 + 585, y: 550 }, { x: 1920 + 760, y: 614 },
+        { x: 1920 + 1015, y: 606 }, { x: 1920 + 1365, y: 617 }, { x: 1920 + 1595, y: 638 }
+      ];
       const worldFireworks = [];
       const FW_PALETTE = ['#ffe89e', '#f5c542', '#ff9b26', '#ff4757', '#fff5d6', '#38bdf8'];
 
       function launchWorldSalvo(baseTimeMs, count = 6) {
         const sRand = mulberry32(Math.floor(baseTimeMs / 100) & 0xffffffff);
         for (let i = 0; i < count; i++) {
-          const startMs = baseTimeMs + i * 320;
-          const burstX = 320 + sRand() * (WORLD_W - 640);
-          const burstY = 120 + sRand() * 270;
+          const startMs = baseTimeMs + i * 280;
+          const tip = WORLD_CACTUS_TIPS[Math.floor(sRand() * WORLD_CACTUS_TIPS.length)];
+          const launchX = tip.x;
+          const launchY = tip.y;
+          const burstX = tip.x + (sRand() - 0.5) * 160;
+          const burstY = 95 + sRand() * 250;
           const color = FW_PALETTE[Math.floor(sRand() * FW_PALETTE.length)];
           const rays = [];
-          const rayCount = 56;
+          const rayCount = 62;
           for (let k = 0; k < rayCount; k++) {
             const a = (Math.PI * 2 * k) / rayCount + (sRand() - 0.5) * 0.14;
-            const spd = 85 + sRand() * 210;
-            rays.push({ vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, size: 2.2 + sRand() * 2.8 });
+            const spd = 95 + sRand() * 225;
+            rays.push({ vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, size: 2.3 + sRand() * 3.0 });
           }
-          worldFireworks.push({ startMs, burstX, burstY, color, rays });
+          worldFireworks.push({ startMs, launchX, launchY, burstX, burstY, color, rays });
         }
       }
 
@@ -1542,10 +1556,10 @@
 
         ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
-        // Clip effects strictly inside the photorealistic log-cabin window glass opening!
+        // Clip effects inside the zoomed-in minimal-surround cabin window opening
         ctx.save();
         ctx.beginPath();
-        ctx.rect(236, 102, VIEW_W - 472, VIEW_H - 202);
+        ctx.rect(52, 26, VIEW_W - 104, VIEW_H - 52);
         ctx.clip();
 
         // 1. Live Celestial Body (Glowing Sun or Desert Moon traversing Window 1 -> Window 2!)
@@ -1800,7 +1814,7 @@
           ctx.fill();
         }
 
-        // 10. Synchronized World Fireworks (STRICTLY at/after midnight or manual trigger!)
+        // 10. Synchronized World Fireworks launching straight out of the Saguaro Cacti tips (STRICTLY at/after midnight or manual trigger!)
         for (let i = worldFireworks.length - 1; i >= 0; i--) {
           const fw = worldFireworks[i];
           const ageSec = (nowMs - fw.startMs) / 1000;
@@ -1809,15 +1823,34 @@
             worldFireworks.splice(i, 1);
             continue;
           }
+          const lx = fw.launchX - CAM_X;
           const bx = fw.burstX - CAM_X;
           if (ageSec < 0.55) {
-            // Rocket rising into the desert sky
+            // Rocket shooting straight up out of the cactus tip + glowing muzzle flash at cactus tip!
             const prog = ageSec / 0.55;
-            const ry = 760 - (760 - fw.burstY) * (1 - Math.pow(1 - prog, 2));
-            if (bx > -40 && bx < VIEW_W + 40) {
+            const ease = 1 - Math.pow(1 - prog, 2);
+            const rx = lx + (bx - lx) * ease;
+            const ry = fw.launchY - (fw.launchY - fw.burstY) * ease;
+            if (lx > -60 && lx < VIEW_W + 60 && ageSec < 0.22) {
+              const flashA = 1 - ageSec / 0.22;
+              const fg = ctx.createRadialGradient(lx, fw.launchY, 2, lx, fw.launchY, 44 * flashA + 10);
+              fg.addColorStop(0, `rgba(255, 250, 210, ${flashA})`);
+              fg.addColorStop(1, 'rgba(255, 160, 40, 0)');
+              ctx.fillStyle = fg;
+              ctx.beginPath();
+              ctx.arc(lx, fw.launchY, 44 * flashA + 10, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            if (rx > -40 && rx < VIEW_W + 40) {
+              ctx.strokeStyle = 'rgba(255, 225, 140, 0.75)';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(rx, ry);
+              ctx.lineTo(rx - (bx - lx) * 0.08, ry + 34);
+              ctx.stroke();
               ctx.fillStyle = fw.color;
               ctx.beginPath();
-              ctx.arc(bx, ry, 3.8, 0, Math.PI * 2);
+              ctx.arc(rx, ry, 4.2, 0, Math.PI * 2);
               ctx.fill();
             }
           } else {
