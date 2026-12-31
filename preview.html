@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NYE-2026 | 8-TV Live Preview Wall</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Montserrat:wght@700;800;900&family=Rye&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #f5c542;
+      --gold-bright: #ffe89e;
+      --pink: #ff2ae2;
+      --bg: #07050a;
+      --card: #120e18;
+      --border: rgba(245, 197, 66, 0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at top, #1a0d14 0%, var(--bg) 68%);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .app {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+
+    .topbar {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand img { height: 36px; }
+    .brand-title {
+      font-family: 'Rye', serif;
+      font-size: 20px;
+      letter-spacing: 2px;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover { border-color: var(--gold); background: rgba(255, 255, 255, 0.14); }
+    .btn-gold { background: linear-gradient(90deg, #b88014, #f5c542); color: #1a0b02; border-color: var(--gold-bright); }
+    .btn-cyan { background: rgba(0, 196, 255, 0.16); border-color: #00c4ff; color: #7ee8ff; }
+
+    .clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: #0b0810;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .blink-colon { animation: blink 1s steps(1, end) infinite; }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
+
+    /* 4x2 Wall Grid of All 8 Live 16:9 Screens */
+    .wall-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .tv-tile {
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1.5px solid rgba(255, 42, 226, 0.42);
+      border-radius: 12px;
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .tv-tile-head {
+      height: 34px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 42, 226, 0.12);
+      border-bottom: 1px solid rgba(255, 42, 226, 0.28);
+      flex-shrink: 0;
+    }
+
+    .tv-tile-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00ff88;
+      box-shadow: 0 0 8px #00ff88;
+      flex-shrink: 0;
+    }
+
+    .tv-tile-open {
+      font-size: 11px;
+      font-weight: 800;
+      color: #00e5ff;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tv-tile-open:hover { text-decoration: underline; }
+
+    .tv-frame-box {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      background: #040205;
+    }
+
+    .tv-iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      border: 0;
+      transform-origin: top left;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="images/logo.png" alt="Coasters Tavern">
+        <div class="brand-title">NYE-2026 • ALL 8 TVs LIVE PREVIEW WALL</div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-gold" id="btnReloadAll">↻ Reload All 8</button>
+        <a class="btn btn-cyan" href="admin.html" target="_blank">Floorplan Admin</a>
+        <a class="btn" href="remote.html" target="_blank">Mobile Remote</a>
+        <div class="clock" id="prevClock">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
+      </div>
+    </header>
+
+    <main class="wall-grid" id="wallGrid"></main>
+  </div>
+
+  <script>
+    (function () {
+      const TVS = [
+        { id: 1, label: 'TV 1 · North Left' },
+        { id: 2, label: 'TV 2 · North Right' },
+        { id: 3, label: 'TV 3 · West Wall' },
+        { id: 4, label: 'TV 4 · SW Bar' },
+        { id: 5, label: 'TV 5 · South Pair 1A' },
+        { id: 6, label: 'TV 6 · South Pair 1B' },
+        { id: 7, label: 'TV 7 · South Pair 2A' },
+        { id: 8, label: 'TV 8 · South Pair 2B' }
+      ];
+
+      const grid = document.getElementById('wallGrid');
+      const boxes = [];
+
+      TVS.forEach((tv) => {
+        const tile = document.createElement('section');
+        tile.className = 'tv-tile';
+        tile.innerHTML = `
+          <div class="tv-tile-head">
+            <div class="tv-tile-name"><span class="dot"></span>${tv.label}</div>
+            <a class="tv-tile-open" href="index.html?tv=${tv.id}" target="_blank">OPEN ↗</a>
+          </div>
+          <div class="tv-frame-box">
+            <iframe class="tv-iframe" src="index.html?tv=${tv.id}" title="${tv.label}"></iframe>
+          </div>
+        `;
+        grid.appendChild(tile);
+        boxes.push(tile.querySelector('.tv-frame-box'));
+      });
+
+      function scaleFrames() {
+        boxes.forEach((box) => {
+          const iframe = box.querySelector('.tv-iframe');
+          const bw = box.clientWidth;
+          const bh = box.clientHeight;
+          const scale = Math.min(bw / 1920, bh / 1080);
+          const ox = Math.max(0, (bw - 1920 * scale) / 2);
+          const oy = Math.max(0, (bh - 1080 * scale) / 2);
+          iframe.style.transform = `translate(${ox}px, ${oy}px) scale(${scale})`;
+        });
+      }
+
+      scaleFrames();
+      window.addEventListener('resize', scaleFrames);
+
+      document.getElementById('btnReloadAll').addEventListener('click', () => {
+        document.querySelectorAll('.tv-iframe').forEach((f) => {
+          f.src = f.src;
+        });
+      });
+
+      // Live NZ blinking-colon clock
+      setInterval(() => {
+        const parts = new Intl.DateTimeFormat('en-NZ', {
+          timeZone: 'Pacific/Auckland',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).formatToParts(new Date());
+        const h = parts.find((p) => p.type === 'hour')?.value || '00';
+        const m = parts.find((p) => p.type === 'minute')?.value || '00';
+        const s = parts.find((p) => p.type === 'second')?.value || '00';
+        document.getElementById('prevClock').innerHTML = `${h}<span class="blink-colon">:</span>${m}<span class="blink-colon">:</span>${s}`;
+      }, 500);
+    })();
+  </script>
+</body>
+</html>
