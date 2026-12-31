@@ -573,6 +573,30 @@
         phase: rand() * Math.PI * 2
       }));
 
+      // 5b. Longhorn Cattle Herd grazing & ambling across open plains (TV1 -> TV2)
+      const worldCattle = Array.from({ length: 8 }, (_, i) => ({
+        x0: 220 + i * 210 + rand() * 140,
+        y: 705 + (i % 3) * 20 + rand() * 12,
+        speed: 7 + rand() * 6,
+        scale: 0.72 + (i % 3) * 0.14,
+        phase: rand() * Math.PI * 2
+      }));
+
+      // 5c. Random Cowboys riding past on galloping horses (varied intervals, directions & lanes)
+      const worldCowboys = [
+        { cycleSec: 34, offsetSec: 3, y: 765, speed: 155, dir: 1, scale: 0.92 },
+        { cycleSec: 47, offsetSec: 18, y: 830, speed: 195, dir: -1, scale: 1.12 },
+        { cycleSec: 59, offsetSec: 37, y: 735, speed: 135, dir: 1, scale: 0.78 },
+        { cycleSec: 71, offsetSec: 52, y: 805, speed: 175, dir: -1, scale: 1.0 }
+      ];
+
+      // 5d. Foreground Desert Lizards darting across rocks & wooden window sill
+      const desertLizards = [
+        { x0: 260, y: 955, range: 420, cycleSec: 14, offset: 1.5, scale: 1.0 },
+        { x0: 980, y: 982, range: 360, cycleSec: 18, offset: 7.2, scale: 0.85 },
+        { x0: 1520, y: 965, range: 280, cycleSec: 16, offset: 11.4, scale: 0.9 }
+      ];
+
       // 6. Synchronized World Fireworks (ONLY at/after midnight or manual trigger!)
       const worldFireworks = [];
       const FW_PALETTE = ['#ffe89e', '#f5c542', '#ff9b26', '#ff4757', '#fff5d6', '#38bdf8'];
@@ -688,6 +712,357 @@
           ctx.ellipse(0, 0, r, r * 0.62, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
+        ctx.restore();
+      }
+
+      // Old West Steam Train chugging across distant horizon ridge (TV 1 -> TV 2)
+      function drawSteamTrain(sx, y, tSec) {
+        ctx.save();
+        ctx.translate(sx, y);
+
+        // Glowing warm headlight beam ahead of locomotive
+        const beam = ctx.createLinearGradient(75, -18, 250, -8);
+        beam.addColorStop(0, 'rgba(255, 232, 150, 0.45)');
+        beam.addColorStop(1, 'rgba(255, 220, 120, 0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(75, -20);
+        ctx.lineTo(255, -36);
+        ctx.lineTo(255, 4);
+        ctx.lineTo(75, -12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Puffing drifting steam clouds from smokestack
+        for (let i = 0; i < 9; i++) {
+          const puffAge = ((tSec * 2.2 + i * 0.45) % 4.0) / 4.0;
+          const px = 56 - puffAge * 165;
+          const py = -38 - puffAge * 58 + Math.sin(tSec * 2 + i) * 5;
+          const pr = 7 + puffAge * 26;
+          ctx.fillStyle = `rgba(225, 210, 200, ${(1 - puffAge) * 0.34})`;
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 4 Passenger & Box Cars trailing behind
+        for (let c = 0; c < 4; c++) {
+          const cx = -90 - c * 82;
+          ctx.fillStyle = '#180d0b';
+          ctx.fillRect(cx - 72, -26, 72, 22);
+          ctx.fillRect(cx - 76, -28, 80, 4); // roof
+          // Coupling
+          ctx.fillRect(cx, -10, 10, 3);
+          // Warm glowing passenger windows
+          ctx.fillStyle = 'rgba(255, 205, 95, 0.82)';
+          for (let w = 0; w < 4; w++) {
+            ctx.fillRect(cx - 65 + w * 16, -21, 10, 8);
+          }
+          // Wheels
+          ctx.fillStyle = '#0d0605';
+          ctx.beginPath();
+          ctx.arc(cx - 56, -2, 5, 0, Math.PI * 2);
+          ctx.arc(cx - 16, -2, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Coal Tender
+        ctx.fillStyle = '#150a08';
+        ctx.fillRect(-78, -22, 48, 18);
+
+        // Steam Locomotive Boiler, Cab, Smokestack & Cowcatcher
+        ctx.fillStyle = '#120806';
+        ctx.fillRect(-26, -34, 30, 30); // cab
+        ctx.fillRect(-30, -37, 36, 4);  // cab roof
+        ctx.fillRect(4, -24, 62, 18);   // boiler
+        ctx.fillRect(50, -40, 10, 18);  // smokestack
+        ctx.fillRect(46, -42, 18, 4);   // stack rim
+        ctx.fillRect(26, -31, 10, 8);   // steam dome
+        // Cowcatcher
+        ctx.beginPath();
+        ctx.moveTo(66, -6);
+        ctx.lineTo(80, 0);
+        ctx.lineTo(66, 0);
+        ctx.closePath();
+        ctx.fill();
+        // Cab warm glow
+        ctx.fillStyle = 'rgba(255, 195, 80, 0.85)';
+        ctx.fillRect(-20, -29, 14, 10);
+        // Brass headlight
+        ctx.fillStyle = '#fff5cc';
+        ctx.beginPath();
+        ctx.arc(70, -17, 4, 0, Math.PI * 2);
+        ctx.fill();
+        // Driving wheels
+        ctx.fillStyle = '#0d0605';
+        [10, 28, 46, 62].forEach((wx) => {
+          ctx.beginPath();
+          ctx.arc(wx, -2, 6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.restore();
+      }
+
+      // Grazing / Ambling Longhorn Cattle
+      function drawLonghorn(sx, y, scale, tSec, phase) {
+        ctx.save();
+        ctx.translate(sx, y);
+        ctx.scale(scale, scale);
+        const step = Math.sin(tSec * 2.4 + phase);
+        const graze = Math.sin(tSec * 0.7 + phase) > 0.35 ? 10 : 0;
+
+        ctx.fillStyle = '#1b0f0a';
+        // Body
+        ctx.beginPath();
+        ctx.ellipse(0, -24, 28, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Legs
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#1b0f0a';
+        ctx.beginPath();
+        ctx.moveTo(-18, -14); ctx.lineTo(-20 + step * 5, 4);
+        ctx.moveTo(-10, -14); ctx.lineTo(-10 - step * 5, 4);
+        ctx.moveTo(14, -14); ctx.lineTo(14 - step * 5, 4);
+        ctx.moveTo(22, -14); ctx.lineTo(24 + step * 5, 4);
+        ctx.stroke();
+        // Tail
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-26, -24);
+        ctx.quadraticCurveTo(-34, -14, -31 + Math.sin(tSec * 4 + phase) * 4, -4);
+        ctx.stroke();
+        // Neck & Head + Longhorns
+        ctx.beginPath();
+        ctx.ellipse(30, -28 + graze, 11, 8, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#d6c3a5';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(28, -33 + graze);
+        ctx.quadraticCurveTo(22, -46 + graze, 12, -44 + graze);
+        ctx.moveTo(33, -33 + graze);
+        ctx.quadraticCurveTo(42, -46 + graze, 50, -42 + graze);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Galloping Horse + Cowboy Rider Silhouette
+      function drawCowboyRider(sx, y, dir, scale, tSec, phase) {
+        ctx.save();
+        ctx.translate(sx, y);
+        ctx.scale(dir * scale, scale);
+        const g = tSec * 12 + phase;
+        const bob = Math.sin(g) * 4.5;
+
+        // Kicking dust trail behind hooves
+        for (let d = 0; d < 4; d++) {
+          const da = ((tSec * 3.5 + d * 0.25 + phase) % 1);
+          ctx.fillStyle = `rgba(185, 130, 82, ${(1 - da) * 0.28})`;
+          ctx.beginPath();
+          ctx.arc(-28 - da * 70, 2 - da * 16, 7 + da * 18, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.translate(0, bob);
+        ctx.fillStyle = '#140907';
+        ctx.strokeStyle = '#140907';
+
+        // Horse Body
+        ctx.beginPath();
+        ctx.ellipse(0, -34, 34, 15, -0.05, 0, Math.PI * 2);
+        ctx.fill();
+        // Horse Neck & Head
+        ctx.beginPath();
+        ctx.moveTo(22, -42);
+        ctx.lineTo(42, -62);
+        ctx.lineTo(54, -54);
+        ctx.lineTo(48, -46);
+        ctx.lineTo(30, -30);
+        ctx.closePath();
+        ctx.fill();
+        // Flowing Horse Tail
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(-32, -38);
+        ctx.quadraticCurveTo(-50, -34 + Math.sin(g) * 6, -58, -20);
+        ctx.stroke();
+        // Galloping Legs
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = 'round';
+        const l1 = Math.sin(g) * 20;
+        const l2 = Math.sin(g + 1.2) * 20;
+        const l3 = Math.sin(g + Math.PI) * 20;
+        const l4 = Math.sin(g + Math.PI + 1.1) * 20;
+        ctx.beginPath();
+        ctx.moveTo(-22, -24); ctx.lineTo(-26 + l1, 4);
+        ctx.moveTo(-14, -24); ctx.lineTo(-16 + l2, 4);
+        ctx.moveTo(18, -24); ctx.lineTo(20 + l3, 4);
+        ctx.moveTo(26, -24); ctx.lineTo(28 + l4, 4);
+        ctx.stroke();
+
+        // Cowboy Rider Torso, Head & Wide-Brimmed Hat
+        ctx.fillRect(-10, -72, 16, 26);
+        ctx.beginPath();
+        ctx.arc(-2, -79, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Cowboy Hat
+        ctx.beginPath();
+        ctx.ellipse(-2, -84, 17, 3.5, -0.06, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-9, -93, 14, 9);
+        // Red bandana fluttering
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-6, -73);
+        ctx.lineTo(-22, -70 + Math.sin(g * 1.5) * 4);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Wild West Horse & Carriage / Stagecoach (TV 1 -> TV 2)
+      function drawStagecoach(sx, y, tSec) {
+        ctx.save();
+        ctx.translate(sx, y);
+
+        // Trailing desert dust cloud
+        for (let d = 0; d < 6; d++) {
+          const da = ((tSec * 2.4 + d * 0.17) % 1);
+          ctx.fillStyle = `rgba(195, 140, 88, ${(1 - da) * 0.3})`;
+          ctx.beginPath();
+          ctx.arc(-95 - da * 130, 0 - da * 26, 12 + da * 28, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2 Galloping Team Horses pulling the carriage
+        drawCowboyRider(138, 0, 1, 0.82, tSec, 0.4);
+        // Cover rider on front horse (team horses have no rider, draw horse silhouette cleanly)
+        // Actually draw clean lead horse + reins:
+        ctx.save();
+        ctx.translate(82, 0);
+        const g = tSec * 10;
+        ctx.fillStyle = '#150907';
+        ctx.strokeStyle = '#150907';
+        ctx.beginPath();
+        ctx.ellipse(0, -28, 28, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(18, -34); ctx.lineTo(36, -50); ctx.lineTo(46, -42); ctx.lineTo(24, -24);
+        ctx.closePath();
+        ctx.fill();
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(-16, -20); ctx.lineTo(-18 + Math.sin(g) * 14, 4);
+        ctx.moveTo(16, -20); ctx.lineTo(18 - Math.sin(g) * 14, 4);
+        ctx.stroke();
+        ctx.restore();
+
+        // Reins connecting driver to horses
+        ctx.strokeStyle = 'rgba(90, 52, 24, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(18, -68);
+        ctx.lineTo(120, -42);
+        ctx.stroke();
+
+        // Stagecoach Wooden Cabin Body
+        const bounce = Math.sin(tSec * 9) * 2.2;
+        ctx.save();
+        ctx.translate(0, bounce);
+        ctx.fillStyle = '#2a1209';
+        ctx.strokeStyle = '#c5922e';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-78, -68);
+        ctx.lineTo(18, -68);
+        ctx.lineTo(26, -24);
+        ctx.lineTo(-86, -24);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Warm glowing cabin windows
+        ctx.fillStyle = 'rgba(255, 205, 95, 0.88)';
+        ctx.fillRect(-62, -58, 24, 18);
+        ctx.fillRect(-26, -58, 24, 18);
+
+        // Luggage rack on roof + Driver with cowboy hat
+        ctx.fillStyle = '#140805';
+        ctx.fillRect(-70, -78, 42, 10);
+        ctx.beginPath();
+        ctx.arc(14, -84, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(14, -89, 15, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(8, -96, 12, 7);
+        ctx.restore();
+
+        // Spinning Spoked Carriage Wheels
+        [-62, 6].forEach((wx, idx) => {
+          const r = idx === 0 ? 22 : 18;
+          ctx.save();
+          ctx.translate(wx, -r + 4);
+          ctx.rotate(tSec * 7.5);
+          ctx.strokeStyle = '#4a2510';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.lineWidth = 2;
+          for (let sp = 0; sp < 4; sp++) {
+            ctx.rotate(Math.PI / 4);
+            ctx.beginPath();
+            ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      // Desert Lizard scurrying in quick stop-and-dart bursts on foreground sill/rocks
+      function drawDesertLizard(x, y, dir, scale, tSec, moving) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(dir * scale, scale);
+        const wiggle = moving ? Math.sin(tSec * 28) * 5 : Math.sin(tSec * 3) * 1.2;
+
+        ctx.strokeStyle = '#3f5a2b';
+        ctx.fillStyle = '#4d6b34';
+        ctx.lineCap = 'round';
+
+        // Undulating S-curve tail
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.quadraticCurveTo(-28, wiggle * 1.4, -44, -wiggle);
+        ctx.stroke();
+
+        // Body
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 16, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Head
+        ctx.beginPath();
+        ctx.ellipse(18, -1, 7, 4.5, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tiny scurrying legs
+        ctx.lineWidth = 2.6;
+        const leg = moving ? Math.sin(tSec * 32) * 5 : 0;
+        ctx.beginPath();
+        ctx.moveTo(-8, 3); ctx.lineTo(-11 + leg, 11);
+        ctx.moveTo(-8, -3); ctx.lineTo(-11 - leg, -10);
+        ctx.moveTo(8, 3); ctx.lineTo(11 - leg, 11);
+        ctx.moveTo(8, -3); ctx.lineTo(11 + leg, -10);
+        ctx.stroke();
+
         ctx.restore();
       }
 
@@ -1020,6 +1395,46 @@
           }
         }
 
+        // 6b. Old West Steam Train chugging across distant horizon ridge (TV 1 -> TV 2)
+        const trainPeriod = 56; // crosses full 3840px world every 56s
+        const trainWx = ((tSec * 92) % (WORLD_W + 1400)) - 420;
+        const trainSx = trainWx - CAM_X;
+        if (trainSx > -520 && trainSx < VIEW_W + 520) {
+          drawSteamTrain(trainSx, 618, tSec);
+        }
+
+        // 6c. Grazing Longhorn Cattle Herd across open plains (TV 1 -> TV 2)
+        for (const cow of worldCattle) {
+          const wx = ((cow.x0 + tSec * cow.speed) % (WORLD_W + 160)) - 80;
+          const sx = wx - CAM_X;
+          if (sx > -90 && sx < VIEW_W + 90) {
+            drawLonghorn(sx, cow.y, cow.scale, tSec, cow.phase);
+          }
+        }
+
+        // 6d. Wild West Horse & Carriage / Stagecoach rolling across frontier trail (TV 1 -> TV 2)
+        const coachWx = ((tSec * 118 + 900) % (WORLD_W + 1100)) - 320;
+        const coachSx = coachWx - CAM_X;
+        if (coachSx > -320 && coachSx < VIEW_W + 320) {
+          drawStagecoach(coachSx, 795, tSec);
+        }
+
+        // 6e. Random Cowboys riding past on galloping horses (TV 1 <-> TV 2)
+        for (let ci = 0; ci < worldCowboys.length; ci++) {
+          const cb = worldCowboys[ci];
+          const localT = (tSec + cb.offsetSec) % cb.cycleSec;
+          const travelDur = (WORLD_W + 360) / cb.speed;
+          if (localT < travelDur) {
+            const wx = cb.dir === 1
+              ? -180 + localT * cb.speed
+              : (WORLD_W + 180) - localT * cb.speed;
+            const sx = wx - CAM_X;
+            if (sx > -140 && sx < VIEW_W + 140) {
+              drawCowboyRider(sx, cb.y, cb.dir, cb.scale, tSec, ci * 2.1);
+            }
+          }
+        }
+
         // 7. Rolling Tumbleweeds bouncing across dusty frontier road Window 1 -> Window 2
         for (const tw of worldTumbleweeds) {
           const wx = ((tw.x0 + tSec * tw.speed) % (WORLD_W + 240)) - 120;
@@ -1027,6 +1442,33 @@
           if (sx > -60 && sx < VIEW_W + 60) {
             const bounce = Math.abs(Math.sin(tSec * tw.bounceSpeed + tw.x0)) * 28;
             drawTumbleweed(sx, tw.yBase - bounce, tw.radius, tSec * 3.8 + tw.x0);
+          }
+        }
+
+        // 7b. Desert Lizards darting across warm rocks & wooden sill
+        if (feed === 1) {
+          for (const liz of desertLizards) {
+            const lt = (tSec + liz.offset) % liz.cycleSec;
+            // Quick dart for 2.2s, pause 4s, dart back 2.2s, pause
+            let prog = 0;
+            let dir = 1;
+            let moving = false;
+            if (lt < 2.2) {
+              prog = lt / 2.2;
+              dir = 1;
+              moving = true;
+            } else if (lt < 7.0) {
+              prog = 1;
+              dir = 1;
+            } else if (lt < 9.2) {
+              prog = 1 - (lt - 7.0) / 2.2;
+              dir = -1;
+              moving = true;
+            } else {
+              prog = 0;
+              dir = -1;
+            }
+            drawDesertLizard(liz.x0 + prog * liz.range, liz.y, dir, liz.scale, tSec, moving);
           }
         }
 
