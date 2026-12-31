@@ -1247,7 +1247,7 @@
 
         // Main Vertical Timber Post
         const postW = 34;
-        const postH = 440;
+        const postH = 508;
         const postGrad = ctx.createLinearGradient(-postW / 2, 0, postW / 2, 0);
         postGrad.addColorStop(0, '#421f0a');
         postGrad.addColorStop(0.35, '#683315');
@@ -1362,11 +1362,12 @@
           ctx.restore();
         }
 
-        drawPlank(-365, 0, 420, 64, 'both', '◄ GRAZING STATIONS ►', 0);
-        drawPlank(-292, -0.15, 385, 62, 'sw', "★ SHERIFF'S OFFICE ◄", -172);
-        drawPlank(-218, -0.21, 365, 60, 'sw', 'WATERING HOLE ↙', -162);
-        drawPlank(-144, 0.21, 330, 60, 'se', 'GOLD MINE ↘', 135);
-        drawPlank(-70, 0.24, 300, 58, 'se', 'OUTHOUSE ↘', 120);
+        drawPlank(-434, 0.04, 370, 64, 'se', '★ KARAOKE STAGE ►', 158);
+        drawPlank(-362, 0, 420, 62, 'both', '◄ GRAZING STATIONS ►', 0);
+        drawPlank(-290, -0.15, 385, 60, 'sw', "★ SHERIFF'S OFFICE ◄", -172);
+        drawPlank(-218, -0.21, 365, 58, 'sw', 'WATERING HOLE ↙', -162);
+        drawPlank(-144, 0.21, 330, 58, 'se', 'GOLD MINE ↘', 135);
+        drawPlank(-72, 0.24, 300, 56, 'se', 'OUTHOUSE ↘', 120);
 
         ctx.restore();
       }
@@ -1752,7 +1753,7 @@
 
         // 11. Foreground Frontier Directional Signpost on TV 1 (Feed 1)
         if (feed === 1) {
-          drawTrailSignpost(1365, 955, tSec);
+          drawTrailSignpost(1295, 955, tSec);
         }
 
         ctx.restore();
