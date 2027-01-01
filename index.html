@@ -234,9 +234,8 @@
       gap: 16px;
       padding: 16px 26px;
       border-radius: 20px;
-      background: rgba(14, 8, 10, 0.62);
+      background: rgba(14, 8, 10, 0.78);
       border: 2.5px solid rgba(255, 232, 158, 0.68);
-      backdrop-filter: blur(10px);
       box-shadow: 0 20px 54px rgba(0, 0, 0, 0.78), 0 0 36px rgba(245, 197, 66, 0.28);
     }
 
@@ -433,6 +432,7 @@
       const params = new URLSearchParams(window.location.search);
       const feed = params.get('feed') === '2' ? 2 : 1;
       const demo = params.get('demo') || ''; // '9pm' | '1155' | '10s' | 'midnight'
+      const isLite = params.get('lite') === '1' || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
       const REAL_NYE_TARGET_MS = Date.parse('2027-01-01T00:00:00+13:00');
 
       const WORLD_W = 3840;
@@ -445,6 +445,13 @@
       const skyTint = document.getElementById('skyTint');
       const canvas = document.getElementById('outdoorCanvas');
       const ctx = canvas.getContext('2d');
+
+      // On Raspberry Pi 3 / lite mode: render canvas at 960x540 (4x fewer pixels!) scaled cleanly to 1920x1080 at ~20fps
+      if (isLite) {
+        canvas.width = 960;
+        canvas.height = 540;
+        ctx.scale(0.5, 0.5);
+      }
       const plaqueCountdown = document.getElementById('plaqueCountdown');
       const plaqueClock = document.getElementById('plaqueClock');
       const plaqueTitle = document.getElementById('plaqueTitle');
@@ -752,13 +759,12 @@
         ctx.arc(0, -16, glowR, 0, Math.PI * 2);
         ctx.fill();
 
-        // Soft optically blurred dancing flame tongues
-        ctx.filter = 'blur(4px)';
+        // Soft dancing flame tongues (no expensive CPU ctx.filter blur)
         const tongues = [
-          { ox: -18, h: 58, w: 20, speed: 11.0, col: 'rgba(255, 95, 20, 0.72)' },
-          { ox: 16, h: 52, w: 18, speed: 13.4, col: 'rgba(255, 115, 25, 0.70)' },
-          { ox: 0, h: 82, w: 24, speed: 9.6, col: 'rgba(255, 180, 50, 0.82)' },
-          { ox: -2, h: 48, w: 14, speed: 15.2, col: 'rgba(255, 248, 195, 0.90)' }
+          { ox: -18, h: 58, w: 20, speed: 11.0, col: 'rgba(255, 95, 20, 0.65)' },
+          { ox: 16, h: 52, w: 18, speed: 13.4, col: 'rgba(255, 115, 25, 0.62)' },
+          { ox: 0, h: 82, w: 24, speed: 9.6, col: 'rgba(255, 180, 50, 0.78)' },
+          { ox: -2, h: 48, w: 14, speed: 15.2, col: 'rgba(255, 248, 195, 0.88)' }
         ];
         for (const f of tongues) {
           const sway = Math.sin(tSec * f.speed + f.ox) * 11;
@@ -771,7 +777,6 @@
           ctx.closePath();
           ctx.fill();
         }
-        ctx.filter = 'none';
         ctx.restore();
       }
 
@@ -862,7 +867,14 @@
         ctx.restore();
       }
 
-      function tick() {
+      let lastDrawPerf = 0;
+      const FRAME_INTERVAL_MS = isLite ? 50 : 16; // 20fps smooth on Pi 3, 60fps on desktop
+
+      function tick(nowPerf) {
+        requestAnimationFrame(tick);
+        if (nowPerf - lastDrawPerf < FRAME_INTERVAL_MS) return;
+        lastDrawPerf = nowPerf;
+
         const nowMs = Date.now() + serverOffsetMs;
         const tSec = nowMs / 1000;
         const { h, m, s, hourFloat } = getNZHourFloat(nowMs);
@@ -932,12 +944,13 @@
           plaqueCountdown.innerHTML = `2027!`;
           if (!midnightFired) {
             midnightFired = true;
-            launchWorldSalvo(nowMs, 18);
+            launchWorldSalvo(nowMs, isLite ? 6 : 16);
           }
-          const slot = Math.floor(nowMs / 750);
+          const slotInterval = isLite ? 1800 : 850;
+          const slot = Math.floor(nowMs / slotInterval);
           if (slot !== lastAutoFwSlot) {
             lastAutoFwSlot = slot;
-            launchWorldSalvo(slot * 750, 4);
+            launchWorldSalvo(slot * slotInterval, isLite ? 2 : 4);
           }
         }
 
@@ -1082,8 +1095,6 @@
         if (feed === 1) {
           drawTrailSignpost(1390, 1015, tSec);
         }
-
-        requestAnimationFrame(tick);
       }
 
       requestAnimationFrame(tick);
